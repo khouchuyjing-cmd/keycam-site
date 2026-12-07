@@ -1,0 +1,12 @@
+---
+import '../styles/admin.css';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title?: string;
+}
+const { title = 'KeyCam Admin' } = Astro.props;
+---
+<BaseLayout title={title} noindex>
+  <slot />
+</BaseLayout>

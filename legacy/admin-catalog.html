@@ -1,0 +1,4123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catalog Admin — KeyCam</title>
+<meta name="description" content="Private KeyCam catalog admin: edit products, pricing, stock, orders and resin designs.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deskmat/styles.css">
+<link rel="stylesheet" href="shared/admin.css">
+</head>
+
+<body>
+
+<!-- LOGIN VIEW -->
+<div class="admin-shell" id="loginView">
+  <div class="admin-card" role="main">
+    <h1>KeyCam Catalog Admin</h1>
+    <p class="sub">Sign in to manage Keyboard, Accessories and Mouse products. Uses the same account as the Deskmat admin.</p>
+    <form id="loginForm">
+      <div class="admin-field">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" autocomplete="username" required>
+      </div>
+      <div class="admin-field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="admin-submit" id="loginSubmit">Sign in</button>
+      <p class="admin-error" id="loginError">Incorrect email or password.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN VIEW -->
+<div id="adminView" style="display:none;">
+ <div class="admin-shell-app">
+
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <span class="admin-brand-mark">KC</span>
+      <div class="admin-brand-text">
+        <strong>KeyCam</strong>
+        <span>Catalog admin</span>
+      </div>
+    </div>
+
+    <nav class="admin-nav" aria-label="Admin sections">
+      <p class="admin-nav-label">Dashboard</p>
+      <button class="admin-tab-btn active" data-tab="overview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Overview
+      </button>
+
+      <p class="admin-nav-label">Catalog</p>
+      <button class="admin-tab-btn" data-tab="products">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5"/><path d="M12 12v9"/></svg>
+        Products
+      </button>
+      <button class="admin-tab-btn" data-tab="inventory">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4.5 8.5-4.5"/></svg>
+        Inventory
+      </button>
+      <button class="admin-tab-btn" data-tab="addproduct">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        Add Product
+      </button>
+
+      <p class="admin-nav-label">Content</p>
+      <button class="admin-tab-btn" data-tab="resin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.4 12 3 12 3Z"/><path d="M10 14.5c.6 1 1.5 1.5 2.6 1.6"/></svg>
+        Resin
+      </button>
+    </nav>
+
+    <div class="admin-sidebar-foot">
+      <p class="admin-side-note">Same login as the Deskmat admin. Changes go live immediately.</p>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div class="admin-topbar-heading">
+        <span class="admin-topbar-eyebrow">Catalog admin</span>
+        <h1 id="adminPageTitle">Overview</h1>
+      </div>
+      <div class="admin-topbar-actions">
+        <a class="admin-link" href="index.html" target="_blank" rel="noopener" data-desktop-only>View store ↗</a>
+        <a class="admin-link" href="deskmat/admin.html">Deskmat admin ↗</a>
+        <button class="admin-btn secondary" id="signOutBtn" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="admin-body" role="main">
+
+    <!-- TAB: OVERVIEW -->
+    <div class="admin-tab-panel" id="tab-overview">
+
+      <div class="admin-page-head">
+        <div>
+          <p class="admin-eyebrow">Today at a glance</p>
+          <h2>Overview</h2>
+          <p class="admin-page-desc">Revenue, live orders and the festival sale. Revenue counts Confirmed and Shipped orders from both stores.</p>
+        </div>
+        <div class="admin-head-actions">
+          <button class="admin-btn" id="createOrderBtn" type="button">+ Create order</button>
+        </div>
+      </div>
+
+      <!-- REVENUE -->
+      <div class="revenue-grid">
+        <div class="revenue-card">
+          <span class="revenue-label">Today</span>
+          <span class="revenue-amount" id="rev-today">$0.00</span>
+          <span class="revenue-count" id="rev-today-count">0 orders</span>
+        </div>
+        <div class="revenue-card">
+          <span class="revenue-label">This week</span>
+          <span class="revenue-amount" id="rev-week">$0.00</span>
+          <span class="revenue-count" id="rev-week-count">0 orders</span>
+        </div>
+        <div class="revenue-card">
+          <span class="revenue-label">This month</span>
+          <span class="revenue-amount" id="rev-month">$0.00</span>
+          <span class="revenue-count" id="rev-month-count">0 orders</span>
+        </div>
+        <div class="revenue-card">
+          <span class="revenue-label">All-time</span>
+          <span class="revenue-amount" id="rev-all">$0.00</span>
+          <span class="revenue-count" id="rev-all-count">0 orders</span>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <h3 class="admin-section-title">Orders</h3>
+            <p class="admin-section-sub">Pending orders are pinned on top. Update delivery, payment and status inline, then save the row.</p>
+          </div>
+        </div>
+
+        <div class="admin-search" role="search">
+          <input type="text" id="orderSearch" placeholder="Search by name or phone…" aria-label="Search orders">
+          <select id="orderStatusFilter" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="shipped">Shipped</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <!-- Pending orders are gathered in their own container on top -->
+        <div class="pending-orders-box" id="pendingOrdersBox" style="display:none;">
+          <div class="orders-group-head">
+            <h3 class="orders-group-title">Pending orders</h3>
+            <span class="orders-count" id="pendingOrdersCount">0</span>
+          </div>
+          <table class="admin-table orders-table">
+            <thead>
+              <tr><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Items</th><th scope="col">Delivery</th><th scope="col">Total</th><th scope="col">Paid</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Order actions</span></th></tr>
+            </thead>
+            <tbody id="pendingOrdersBody"></tbody>
+          </table>
+        </div>
+
+        <div class="orders-group-head" id="otherOrdersTitle" style="display:none;">
+          <h3 class="orders-group-title">Other orders</h3>
+        </div>
+
+        <table class="admin-table orders-table">
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Items</th><th scope="col">Delivery</th><th scope="col">Total</th><th scope="col">Paid</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Order actions</span></th></tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+
+        <div class="admin-pager">
+          <span id="ordersPageLabel">Page 1</span>
+          <div class="admin-btn-row">
+            <button class="admin-btn secondary" id="ordersPrevPage">‹ Prev</button>
+            <button class="admin-btn secondary" id="ordersNextPage">Next ›</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PCHUM BEN FESTIVAL DISCOUNT -->
+      <section class="admin-section">
+        <details class="admin-disclosure">
+          <summary>
+            <span class="admin-disclosure-icon">%</span>
+            <span class="admin-summary">
+              <strong>Festival discount</strong>
+              <small>Default % off for Keyboard, Accessories and Mouse catalog products</small>
+            </span>
+            <span class="admin-disclosure-hint">Settings</span>
+          </summary>
+          <div class="admin-disclosure-body">
+            <p class="hint">Applies to Keyboard, Accessories &amp; Mouse catalog products only — completely separate from Deskmat's own maintenance-mode discount (Deskmat Admin ↗). Every product gets this default % off while the switch is on, unless it has its own override set in the Discount % column on the Products tab (leave a product's override blank to use the default, or set it to 0 to exclude that product from the sale).</p>
+
+            <div class="admin-field-grid">
+              <div class="admin-field" style="margin:0;">
+                <label class="admin-check" for="festivalDiscountMode">
+                  <input type="checkbox" id="festivalDiscountMode">
+                  Festival sale is ON
+                </label>
+              </div>
+              <div class="admin-field" style="margin:0;">
+                <label for="festivalDiscountPercent">Default discount %</label>
+                <input type="number" id="festivalDiscountPercent" min="0" max="100" step="1" value="20">
+              </div>
+              <div class="admin-field" style="margin:0;">
+                <label for="festivalDiscountLabel">Banner / order label</label>
+                <input type="text" id="festivalDiscountLabel" placeholder="Pchum Ben Festival Sale">
+              </div>
+            </div>
+
+            <div class="admin-field-grid" style="margin-top:14px;">
+              <div class="admin-field" style="margin:0;">
+                <label for="festivalDiscountStart">Starts (optional)</label>
+                <input type="datetime-local" id="festivalDiscountStart">
+              </div>
+              <div class="admin-field" style="margin:0;">
+                <label for="festivalDiscountEnd">Ends (optional)</label>
+                <input type="datetime-local" id="festivalDiscountEnd">
+              </div>
+            </div>
+
+            <p class="hint" style="margin:12px 0 0;">Start/end are optional. If set, the sale is only actually live while the switch above is ON <em>and</em> the current time is inside this window — leave the switch on and it'll turn itself off when the window ends. Leave both blank to control it with the switch alone.</p>
+
+            <div class="admin-btn-row" style="margin-top:14px;">
+              <button class="admin-btn" id="saveFestivalDiscountBtn">Save discount</button>
+              <span class="admin-status" id="festivalDiscountStatus"></span>
+            </div>
+          </div>
+        </details>
+      </section>
+
+    </div>
+
+    <!-- TAB: PRODUCTS -->
+    <div class="admin-tab-panel" id="tab-products" style="display:none;">
+      <div class="admin-page-head">
+        <div>
+          <p class="admin-eyebrow">Catalog</p>
+          <h2>Products</h2>
+          <p class="admin-page-desc">Everything shown on the storefront. Edits save per row with the Save button; open Manage for images, variants and bundle links.</p>
+        </div>
+      </div>
+
+      <section class="admin-section">
+        <div class="admin-search" role="search">
+          <input type="text" id="productSearch" placeholder="Search by name…" aria-label="Search products">
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="">All categories</option>
+            <option value="keyboard:prebuild">Prebuild Keyboard</option>
+            <option value="keyboard:customized">Customized Keyboard</option>
+            <option value="keyboard:barebone">Barebone</option>
+            <option value="keyboard:switch">Switch</option>
+            <option value="keyboard:keycap">Keycap</option>
+            <option value="keyboard:artisan">Artisan</option>
+            <option value="accessories">Accessories</option>
+            <option value="mouse">Mouse</option>
+          </select>
+          <select id="sortFilter" aria-label="Sort products">
+            <option value="date">Sort: Newest first</option>
+            <option value="name">Sort: Name (A–Z)</option>
+          </select>
+        </div>
+
+        <table class="admin-table products-table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Image</span></th>
+              <th scope="col">Name</th>
+              <th scope="col">Category</th>
+              <th scope="col">Subtype</th>
+              <th scope="col">Base price</th>
+              <th scope="col">Discount %<br><span style="font-weight:400;font-size:9px;color:var(--ink-faint);letter-spacing:0;text-transform:none;">blank = default</span></th>
+              <th scope="col">Stock<br><span style="font-weight:400;font-size:9px;color:var(--ink-faint);letter-spacing:0;text-transform:none;">admin only</span></th>
+              <th scope="col">Sort</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+
+        <div class="admin-pager">
+          <span id="pageLabel">Page 1</span>
+          <div class="admin-btn-row">
+            <button class="admin-btn secondary" id="prevPage">‹ Prev</button>
+            <button class="admin-btn secondary" id="nextPage">Next ›</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: INVENTORY -->
+    <div class="admin-tab-panel" id="tab-inventory" style="display:none;">
+      <div class="admin-page-head">
+        <div>
+          <p class="admin-eyebrow">Stock control</p>
+          <h2>Inventory</h2>
+          <p class="admin-page-desc">Admin-only stock counts — nothing here shows on the storefront. Lowest stock floats to the top; products with variants show a rolled-up total.</p>
+        </div>
+      </div>
+
+      <section class="admin-section">
+        <div class="admin-search" role="search">
+          <input type="text" id="inventorySearch" placeholder="Search by name…" aria-label="Search inventory">
+        </div>
+
+        <div class="inventory-filters">
+          <button class="inventory-filter-chip active" data-stock-filter="">All</button>
+          <button class="inventory-filter-chip" data-stock-filter="out">Out of stock</button>
+          <button class="inventory-filter-chip" data-stock-filter="low">Low stock</button>
+          <button class="inventory-filter-chip" data-stock-filter="untracked">Not tracked</button>
+        </div>
+
+        <table class="admin-table">
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Image</span></th><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Stock</th><th scope="col"><span class="sr-only">Details</span></th></tr>
+          </thead>
+          <tbody id="inventoryBody"><tr><td colspan="5">Loading…</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- TAB: ADD PRODUCT -->
+    <div class="admin-tab-panel" id="tab-addproduct" style="display:none;">
+      <div class="admin-page-head">
+        <div>
+          <p class="admin-eyebrow">New listing</p>
+          <h2>Add product</h2>
+          <p class="admin-page-desc">Name and price are the only essentials. Variants and bundle links can be added now or later from the Products tab.</p>
+        </div>
+      </div>
+
+      <div class="admin-form-grid">
+        <section class="admin-section">
+          <div class="admin-section-head">
+            <div>
+              <h3 class="admin-section-title">Basics</h3>
+              <p class="admin-section-sub">How the product appears in the catalog.</p>
+            </div>
+          </div>
+
+          <div class="admin-field-row">
+            <div class="admin-field">
+              <label for="newCategory">Category</label>
+              <select id="newCategory">
+                <option value="keyboard">Keyboard</option>
+                <option value="accessories">Accessories</option>
+                <option value="mouse">Mouse</option>
+              </select>
+            </div>
+            <div class="admin-field" id="newSubtypeWrap">
+              <label for="newSubtype">Subtype</label>
+              <select id="newSubtype"></select>
+            </div>
+          </div>
+
+          <div class="admin-field">
+            <label for="newName">Name</label>
+            <input type="text" id="newName" placeholder="e.g. KC75 Barebone">
+          </div>
+
+          <div class="admin-field">
+            <label for="newSpecs">Specs (short line shown on the card)</label>
+            <input type="text" id="newSpecs" placeholder="e.g. 75% Layout · Hotswap · Aluminum case">
+          </div>
+
+          <div id="themeProfileRow" class="admin-field-row">
+            <div class="admin-field" id="newThemeWrap" style="display:none;">
+              <label for="newTheme">Theme (filter only)</label>
+              <input type="text" id="newTheme" list="themeSuggestions" placeholder="e.g. Anime, Minimalist, Myth">
+              <datalist id="themeSuggestions">
+                <option value="Anime"></option>
+                <option value="Minimalist"></option>
+                <option value="Myth"></option>
+                <option value="Gaming"></option>
+                <option value="Nature"></option>
+                <option value="Cyberpunk"></option>
+                <option value="Pastel"></option>
+                <option value="Other"></option>
+              </datalist>
+              <div class="admin-btn-row" id="themeChips" style="margin-top:6px;">
+                <button type="button" class="admin-btn secondary" style="min-height:0;padding:4px 8px;font-size:11px;" data-theme-chip="Anime">Anime</button>
+                <button type="button" class="admin-btn secondary" style="min-height:0;padding:4px 8px;font-size:11px;" data-theme-chip="Minimalist">Minimalist</button>
+                <button type="button" class="admin-btn secondary" style="min-height:0;padding:4px 8px;font-size:11px;" data-theme-chip="Myth">Myth</button>
+                <button type="button" class="admin-btn secondary" style="min-height:0;padding:4px 8px;font-size:11px;" data-theme-chip="Gaming">Gaming</button>
+              </div>
+            </div>
+            <div class="admin-field" id="newProfileWrap" style="display:none;">
+              <label for="newProfile">Profile (keycap filter only)</label>
+              <input type="text" id="newProfile" list="profileSuggestions" placeholder="Cherry, OEM, or MDA">
+              <datalist id="profileSuggestions">
+                <option value="Cherry"></option>
+                <option value="OEM"></option>
+                <option value="MDA"></option>
+              </datalist>
+              <div class="admin-btn-row" id="profileChips" style="margin-top:6px;">
+                <button type="button" class="admin-btn secondary" style="min-height:0;padding:4px 8px;font-size:11px;" data-profile-chip="Cherry">Cherry</button>
+                <button type="button" class="admin-btn secondary" style="min-height:0;padding:4px 8px;font-size:11px;" data-profile-chip="OEM">OEM</button>
+                <button type="button" class="admin-btn secondary" style="min-height:0;padding:4px 8px;font-size:11px;" data-profile-chip="MDA">MDA</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-section">
+          <div class="admin-section-head">
+            <div>
+              <h3 class="admin-section-title">Pricing &amp; stock</h3>
+              <p class="admin-section-sub">Leave a value blank to let variants or the site default handle it.</p>
+            </div>
+          </div>
+
+          <div class="admin-field-row">
+            <div class="admin-field">
+              <label for="newBasePrice">Base price ($, optional)</label>
+              <input type="number" id="newBasePrice" step="0.01" min="0" placeholder="Blank if variants set price">
+            </div>
+            <div class="admin-field">
+              <label for="newCollection">Collection / brand (optional)</label>
+              <input type="text" id="newCollection" placeholder="e.g. Gateron, Naruto Series">
+            </div>
+          </div>
+
+          <div class="admin-field-row">
+            <div class="admin-field">
+              <label for="newDiscountPercent">Festival discount % override (optional)</label>
+              <input type="number" id="newDiscountPercent" step="1" min="0" max="100" placeholder="Blank = site default">
+            </div>
+            <div class="admin-field">
+              <label for="newStockQty">Initial stock (optional, admin only)</label>
+              <input type="number" id="newStockQty" step="1" min="0" placeholder="Blank if variants track stock">
+            </div>
+          </div>
+
+          <div class="admin-field" style="margin-bottom:0;">
+            <label>Visibility</label>
+            <p class="hint" style="margin:0;">New products are live as soon as they are created. Archive a product from the Products tab to hide it without deleting it.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="admin-form-grid">
+        <section class="admin-section">
+          <div class="admin-section-head">
+            <div>
+              <h3 class="admin-section-title">Details</h3>
+              <p class="admin-section-sub">Shown on the product page and in the checkout message.</p>
+            </div>
+          </div>
+
+          <div class="admin-field">
+            <label for="newDescription">Description (optional, one bullet per line)</label>
+            <textarea id="newDescription" rows="3" placeholder="e.g.&#10;Full aluminum CNC case&#10;Hot-swappable PCB, 5-pin&#10;Includes USB-C cable"></textarea>
+          </div>
+
+          <div class="admin-field">
+            <label for="newShippingInfo">Shipping info (pre-filled with the site default — edit or clear as needed)</label>
+            <textarea id="newShippingInfo" rows="6"></textarea>
+          </div>
+
+          <div class="admin-field" style="margin-bottom:0;">
+            <label for="newPaymentInfo">Payment info (pre-filled with the site default — edit or clear as needed)</label>
+            <textarea id="newPaymentInfo" rows="6"></textarea>
+          </div>
+        </section>
+
+        <section class="admin-section">
+          <div class="admin-section-head">
+            <div>
+              <h3 class="admin-section-title">Images</h3>
+              <p class="admin-section-sub">The first image becomes the cover.</p>
+            </div>
+          </div>
+
+          <div class="admin-field" style="margin-bottom:0;">
+            <div class="image-dropzone" id="newImageDropzone" tabindex="0" role="button" aria-label="Add product images">
+              <strong>Drop images here, click to browse, or paste images</strong>
+              <span>Multiple images are supported. Drag/drop several files or press Ctrl+V / Cmd+V while this area is focused. Drag a file chip below to reorder.</span>
+              <input type="file" id="newImage" accept="image/*" multiple>
+              <div class="image-file-list" id="newImageFileList"></div>
+              <div class="image-drop-status" id="newImageDropStatus">No images selected</div>
+            </div>
+            <div id="newImageScaleWrap"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <h3 class="admin-section-title">Variants</h3>
+            <p class="admin-section-sub">Colour, quantity, character — each option can set its own price and stock. Image picks come from the files added above.</p>
+          </div>
+          <div class="admin-head-actions">
+            <button class="admin-btn secondary" type="button" onclick="addNewVariantRow()">+ Add variant</button>
+          </div>
+        </div>
+
+        <table class="admin-table">
+          <thead><tr><th scope="col">Group</th><th scope="col">Option</th><th scope="col">Price</th><th scope="col">Image</th><th scope="col">Stock</th><th scope="col">Sort</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="newVariantsBody"></tbody>
+        </table>
+        <div class="image-picker-popover" id="new-variant-image-picker"></div>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <h3 class="admin-section-title">Built from</h3>
+            <p class="admin-section-sub">Link to existing barebone, switch or keycap products — only relevant for "customized" style products.</p>
+          </div>
+          <div class="admin-head-actions">
+            <button class="admin-btn secondary" type="button" onclick="addNewComponentRow()">+ Add component link</button>
+          </div>
+        </div>
+
+        <table class="admin-table">
+          <thead><tr><th scope="col">Component product</th><th scope="col">Role</th><th scope="col">Sort</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="newComponentsBody"></tbody>
+        </table>
+      </section>
+
+      <div class="admin-actions-bar">
+        <button class="admin-btn" type="button" id="createProductBtn">Create product</button>
+        <span class="admin-status" id="createProductStatus"></span>
+      </div>
+    </div>
+
+    <!-- TAB: RESIN -->
+    <div class="admin-tab-panel" id="tab-resin" style="display:none;">
+
+      <div class="admin-page-head">
+        <div>
+          <p class="admin-eyebrow">Resin storefront</p>
+          <h2>Resin keycaps</h2>
+          <p class="admin-page-desc">Collections, logos and prices for <code>/resin/</code>. The storefront reads these tables first and falls back to the bundled logos only when they are empty.</p>
+        </div>
+      </div>
+
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <h3 class="admin-section-title">Data source</h3>
+            <p class="admin-section-sub">First run <code>resin/resin-schema.sql</code> in Supabase, then import the bundled logos once.</p>
+          </div>
+          <div class="admin-head-actions">
+            <button class="admin-btn secondary" type="button" onclick="seedResinData()">Import bundled logos</button>
+            <button class="admin-btn secondary" type="button" onclick="loadResinAdmin()">Reload</button>
+          </div>
+        </div>
+        <span class="admin-status" id="resinAdminStatus"></span>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <h3 class="admin-section-title">Prices</h3>
+            <p class="admin-section-sub">Per key, in USD. "4+ starts at" is the quantity that unlocks the lower price; leave it blank for a fixed price (space bar).</p>
+          </div>
+        </div>
+
+        <table class="admin-table">
+          <thead><tr><th scope="col">Profile</th><th scope="col">1 key</th><th scope="col">4+ keys</th><th scope="col">4+ starts at</th></tr></thead>
+          <tbody id="resinPricesBody"></tbody>
+        </table>
+
+        <div class="admin-btn-row" style="margin-top:12px;">
+          <button class="admin-btn" type="button" id="resinSavePricesBtn" onclick="saveResinPrices()">Save prices</button>
+          <span class="admin-status" id="resinPricesStatus"></span>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <h3 class="admin-section-title">Collections</h3>
+            <p class="admin-section-sub">Groups shown on the Resin hub. The custom-logo collection holds no designs.</p>
+          </div>
+          <div class="admin-head-actions">
+            <button class="admin-btn" type="button" onclick="openResinCollectionForm()">+ Add collection</button>
+          </div>
+        </div>
+
+        <table class="admin-table">
+          <thead><tr><th scope="col">Collection</th><th scope="col">ID</th><th scope="col">Group · Region</th><th scope="col">Designs</th><th scope="col">Sort</th><th scope="col">Active</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="resinCollectionsBody"></tbody>
+        </table>
+
+        <div class="admin-section" id="resinCollectionForm" style="display:none;margin-top:18px;background:var(--surface-2);">
+          <h2 id="resinCollectionFormTitle">Add collection</h2>
+          <div class="admin-field-grid" style="margin-top:12px;">
+            <div class="admin-field" style="margin:0;"><label for="resinColId">ID (slug)</label><input type="text" id="resinColId" placeholder="valorant"></div>
+            <div class="admin-field" style="margin:0;"><label for="resinColName">Name</label><input type="text" id="resinColName" placeholder="Valorant"></div>
+            <div class="admin-field" style="margin:0;"><label for="resinColShort">Short name</label><input type="text" id="resinColShort" placeholder="Valorant"></div>
+            <div class="admin-field" style="margin:0;"><label for="resinColRegion">Region</label><input type="text" id="resinColRegion" placeholder="VCT"></div>
+            <div class="admin-field" style="margin:0;"><label for="resinColGroup">Group</label><input type="text" id="resinColGroup" placeholder="Esports"></div>
+            <div class="admin-field" style="margin:0;"><label for="resinColSort">Sort order</label><input type="number" id="resinColSort" step="1" value="0"></div>
+            <div class="admin-field" style="margin:0;grid-column:1/-1;"><label for="resinColBlurb">Blurb</label><input type="text" id="resinColBlurb" placeholder="17 VCT team logos"></div>
+            <div class="admin-field" style="margin:0;">
+              <label class="admin-check" for="resinColActive"><input type="checkbox" id="resinColActive" checked> Active (shown on the site)</label>
+            </div>
+            <div class="admin-field" style="margin:0;">
+              <label class="admin-check" for="resinColCustom"><input type="checkbox" id="resinColCustom"> Custom-logo collection (no designs)</label>
+            </div>
+          </div>
+          <div class="admin-btn-row" style="margin-top:12px;">
+            <button class="admin-btn" type="button" onclick="saveResinCollection()">Save collection</button>
+            <button class="admin-btn secondary" type="button" onclick="closeResinCollectionForm()">Cancel</button>
+            <span class="admin-status" id="resinCollectionStatus"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <h3 class="admin-section-title">Designs</h3>
+            <p class="admin-section-sub">Individual logos inside each collection. Upload a PNG with a transparent background for the best result.</p>
+          </div>
+          <div class="admin-head-actions">
+            <select id="resinDesignFilter" onchange="renderResinDesigns()" aria-label="Filter designs by collection" style="min-width:190px;">
+              <option value="">All collections</option>
+            </select>
+            <button class="admin-btn" type="button" onclick="openResinDesignForm()">+ Add design</button>
+          </div>
+        </div>
+
+        <table class="admin-table">
+          <thead><tr><th scope="col">Logo</th><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Collection</th><th scope="col">Tile</th><th scope="col">Sort</th><th scope="col">Active</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="resinDesignsBody"></tbody>
+        </table>
+
+        <div class="admin-section" id="resinDesignForm" style="display:none;margin-top:18px;background:var(--surface-2);">
+          <h2 id="resinDesignFormTitle">Add design</h2>
+          <div class="admin-field-grid" style="margin-top:12px;">
+            <div class="admin-field" style="margin:0;"><label for="resinDesignId">ID (slug)</label><input type="text" id="resinDesignId" placeholder="sentinels"></div>
+            <div class="admin-field" style="margin:0;"><label for="resinDesignName">Name</label><input type="text" id="resinDesignName" placeholder="Sentinels"></div>
+            <div class="admin-field" style="margin:0;"><label for="resinDesignCollection">Collection</label><select id="resinDesignCollection"></select></div>
+            <div class="admin-field" style="margin:0;"><label for="resinDesignTile">Tile</label>
+              <select id="resinDesignTile"><option value="light">Light tile</option><option value="dark">Dark tile</option></select>
+            </div>
+            <div class="admin-field" style="margin:0;"><label for="resinDesignSort">Sort order</label><input type="number" id="resinDesignSort" step="1" value="0"></div>
+            <div class="admin-field" style="margin:0;">
+              <label class="admin-check" for="resinDesignActive"><input type="checkbox" id="resinDesignActive" checked> Active (shown on the site)</label>
+            </div>
+            <div class="admin-field" style="margin:0;grid-column:1/-1;">
+              <label for="resinDesignFile">Logo file</label>
+              <input type="file" id="resinDesignFile" accept="image/png,image/webp,image/svg+xml,image/jpeg" style="max-width:420px;">
+              <p class="hint" style="margin:6px 0 0;" id="resinDesignFileNote">PNG with a transparent background works best. The file is resized to 256px and stored in the keycam-images bucket.</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap;">
+            <img class="resin-admin-preview" id="resinDesignPreview" alt="" style="display:none;">
+            <div class="admin-btn-row">
+              <button class="admin-btn" type="button" onclick="saveResinDesign()">Save design</button>
+              <button class="admin-btn secondary" type="button" onclick="closeResinDesignForm()">Cancel</button>
+              <span class="admin-status" id="resinDesignStatus"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+  </main>
+ </div>
+</div>
+
+
+<!-- INVOICE PREVIEW MODAL -->
+<div class="invoice-modal-backdrop" id="invoiceModalBackdrop">
+  <div class="invoice-modal">
+    <div class="invoice-modal-top">
+      <span>Invoice Preview</span>
+      <div class="admin-btn-row">
+        <button class="admin-btn" id="invoiceReceiptBtn">Print receipt</button>
+        <button class="admin-btn" id="invoiceDownloadBtn">Download PDF</button>
+        <button class="admin-btn danger" id="invoiceCloseBtn">Close</button>
+      </div>
+    </div>
+    <iframe id="invoicePreviewFrame"></iframe>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="supabase-client.js"></script>
+<script src="resin/logos.js"></script>
+<script src="shared/invoice.js"></script>
+<script src="shared/thermal-receipt.js"></script>
+<script src="shared/admin-create-order.js"></script>
+<script>
+/* =========================
+   SUBTYPE OPTIONS PER CATEGORY
+========================= */
+/* =========================
+   STOCK — shared helpers
+   Admin-only inventory count. Below this many units, a product/variant
+   shows as "low" instead of a plain green "ok" badge. Adjust freely —
+   it's just a display threshold, not stored anywhere.
+========================= */
+const LOW_STOCK_THRESHOLD = 5;
+
+function stockStatus(qty){
+  if(qty === null || qty === undefined || qty === '') return 'untracked';
+  const n = Number(qty);
+  if(n <= 0) return 'out';
+  if(n < LOW_STOCK_THRESHOLD) return 'low';
+  return 'ok';
+}
+
+function stockBadgeHTML(qty){
+  const status = stockStatus(qty);
+  // Untracked is already obvious from the input sitting right next to
+  // this badge being empty — showing a "—" badge there too just reads
+  // as a rendering glitch, so skip it and render nothing.
+  if(status === 'untracked') return '';
+  const label = status === 'out' ? 'Out' : status === 'low' ? `Low · ${qty}` : String(qty);
+  return `<span class="stock-badge ${status}">${label}</span>`;
+}
+
+// Rolled-up status for a product with variants: lowest stock among its
+// tracked variants wins (so one empty variant surfaces as "out" even if
+// others are healthy). Untracked if none of the variants have a number set.
+function rollupStockStatus(variantQtys){
+  const tracked = variantQtys.filter(q => q !== null && q !== undefined && q !== '');
+  if(!tracked.length) return { status: 'untracked', label: '—' };
+  const total = tracked.reduce((sum, q) => sum + Number(q), 0);
+  const anyOut = tracked.some(q => Number(q) <= 0);
+  const anyLow = tracked.some(q => Number(q) > 0 && Number(q) < LOW_STOCK_THRESHOLD);
+  const status = anyOut ? 'out' : anyLow ? 'low' : 'ok';
+  return { status, label: `${total} total` };
+}
+
+const SUBTYPES = {
+  keyboard: ['prebuild', 'customized', 'barebone', 'switch', 'keycap', 'artisan'],
+  accessories: ['cable', 'tool', 'stand', 'cleaner', 'wristrest'],
+  mouse: []
+};
+const SUBTYPE_LABELS = {
+  prebuild: 'Prebuild', customized: 'Customized', barebone: 'Barebone',
+  switch: 'Switch', keycap: 'Keycap', artisan: 'Artisan',
+  cable: 'Cable', tool: 'Tool', stand: 'Stand', cleaner: 'Cleaner', wristrest: 'Wrist Rest'
+};
+
+function refreshSubtypeSelect(){
+  const cat = document.querySelector('#newCategory').value;
+  const wrap = document.querySelector('#newSubtypeWrap');
+  const sel = document.querySelector('#newSubtype');
+  const opts = SUBTYPES[cat] || [];
+  if(!opts.length){
+    wrap.style.display = 'none';
+    sel.innerHTML = '';
+  }else{
+    wrap.style.display = '';
+    sel.innerHTML = opts.map(s => `<option value="${s}">${SUBTYPE_LABELS[s] || s}</option>`).join('');
+  }
+  refreshThemeProfileFields();
+}
+function refreshThemeProfileFields(){
+  const cat = document.querySelector('#newCategory')?.value;
+  const subtype = document.querySelector('#newSubtype')?.value;
+  const themeWrap = document.querySelector('#newThemeWrap');
+  const profileWrap = document.querySelector('#newProfileWrap');
+  const showTheme = cat === 'keyboard' && ['prebuild','customized','keycap'].includes(subtype);
+  const showProfile = cat === 'keyboard' && subtype === 'keycap';
+  if(themeWrap){
+    themeWrap.style.display = showTheme ? '' : 'none';
+    if(!showTheme){
+      const inp = document.querySelector('#newTheme');
+      if(inp) inp.value = '';
+    }
+  }
+  if(profileWrap){
+    profileWrap.style.display = showProfile ? '' : 'none';
+    if(!showProfile){
+      const inp = document.querySelector('#newProfile');
+      if(inp) inp.value = '';
+    }
+  }
+}
+document.querySelector('#newCategory').addEventListener('change', refreshSubtypeSelect);
+document.querySelector('#newSubtype').addEventListener('change', refreshThemeProfileFields);
+// Chip clicks set the text field (chips + free text both allowed)
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-theme-chip]');
+  if(t){
+    e.preventDefault();
+    const inp = document.querySelector('#newTheme');
+    if(inp) inp.value = t.getAttribute('data-theme-chip');
+  }
+  const p = e.target.closest('[data-profile-chip]');
+  if(p){
+    e.preventDefault();
+    const inp = document.querySelector('#newProfile');
+    if(inp) inp.value = p.getAttribute('data-profile-chip');
+  }
+});
+refreshSubtypeSelect();
+
+/* =========================
+   ORDERS / REVENUE / INVOICE — same logic as deskmat/admin.html's
+   Overview tab, copied in so this page stays fully independent of
+   that file. Both pages read/write the same `orders` table (catalog
+   checkout now saves here too), so this shows every order — catalog
+   or deskmat — and either admin panel has the full picture.
+========================= */
+const ORDERS_PAGE_SIZE = 20;
+let ordersPage = 0;
+let ordersSearch = '';
+let ordersStatusFilter = '';
+let ordersCache = {}; // id -> order row, populated on each loadOrders() so Invoice buttons can read full item data
+
+function formatOrderDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) +
+    ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+function summarizeItems(items){
+  if(!Array.isArray(items) || !items.length) return '—';
+  // Items can come from the catalog checkout (variantSummary) or from
+  // Deskmat (type/size/thickness) — the `orders` table is shared
+  // between both, so this needs to render either shape.
+  const detail = i => i.variantSummary || [i.type, i.size, i.thickness].filter(Boolean).join(', ');
+  const full = items.map(i => { const d = detail(i); return `${i.name}${d ? ` (${d})` : ''} ×${i.qty}`; }).join('\n');
+  const short = items.map(i => `${i.name} ×${i.qty}`).join(', ');
+  const display = short.length > 60 ? short.slice(0, 57) + '…' : short;
+  return `<span class="order-items-summary" title="${escapeAttr(full)}">${escapeAttr(display)}</span>`;
+}
+
+function orderRowHTML(o){
+  return `
+      <tr data-order-id="${o.id}">
+        <td data-label="Date">${formatOrderDate(o.created_at)}</td>
+        <td data-label="Customer">${escapeAttr(o.customer_name || '—')}<br><span style="color:#8a9a9f;">${escapeAttr(o.customer_phone || '')}</span></td>
+        <td data-label="Items">${summarizeItems(o.items)}</td>
+        <td data-label="Delivery"><input type="number" class="order-input" id="odelivery-${o.id}" step="0.01" min="0" value="${Number(o.delivery_fee || 0).toFixed(2)}" oninput="onDeliveryInput('${o.id}')" aria-label="Delivery fee"></td>
+        <td data-label="Total"><span id="ototal-${o.id}">$${Number(o.total).toFixed(2)}</span>${Number(o.order_discount_amount) > 0 ? `<br><span style="color:#8a9a9f; font-size:11px;">incl. -$${Number(o.order_discount_amount).toFixed(2)} discount</span>` : ''}</td>
+        <td data-label="Paid">
+          <div class="paid-cell">
+            <select class="paid-mode-select" id="opaidmode-${o.id}" aria-label="Payment mode" onchange="updatePaidMode('${o.id}')">
+              <option value="paid" ${o.paid_amount != null && Number(o.paid_amount) === Number(o.total) ? 'selected' : ''}>Paid</option>
+              <option value="amount" ${o.paid_amount != null && Number(o.paid_amount) === Number(o.total) ? '' : 'selected'}>Enter Amount</option>
+            </select>
+            <input type="number" class="order-input" id="opaid-${o.id}" aria-label="Paid amount" oninput="onPaidAmountInput('${o.id}')" step="0.01" min="0" value="${o.paid_amount != null ? Number(o.paid_amount).toFixed(2) : '0.00'}" ${o.paid_amount != null && Number(o.paid_amount) === Number(o.total) ? 'disabled' : ''}>
+          </div>
+        </td>
+        <td data-label="Status">
+          <select class="status-select ${o.status}" id="ostatus-${o.id}" aria-label="Order status" onchange="this.className='status-select ' + this.value">
+            <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+            <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+            <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>Shipped</option>
+            <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+          </select>
+        </td>
+        <td data-label="">
+          <div class="admin-btn-row">
+            <button class="admin-btn" onclick="saveOrderStatus('${o.id}', this)">Save</button>
+            <button class="admin-btn" onclick="editOrder('${o.id}')">Edit</button>
+            <button class="admin-btn" onclick="openInvoicePreview('${o.id}')">Invoice</button>
+            <button class="admin-btn" onclick="openThermalReceipt('${o.id}')">Receipt</button>
+            <span class="admin-status" id="ostatus-msg-${o.id}"></span>
+          </div>
+        </td>
+      </tr>
+    `;
+}
+
+async function loadOrders(){
+  const body = document.querySelector('#ordersBody');
+  const pendingBox = document.querySelector('#pendingOrdersBox');
+  const pendingBody = document.querySelector('#pendingOrdersBody');
+  const otherTitle = document.querySelector('#otherOrdersTitle');
+  body.innerHTML = `<tr><td colspan="8">Loading…</td></tr>`;
+
+  // With "All statuses" selected, pending orders are pulled out into their own
+  // container on top and the list below shows everything else. Picking a
+  // specific status filter just shows the normal single list.
+  const groupPending = !ordersStatusFilter;
+
+  const applySearch = q => {
+    if(!ordersSearch) return q;
+    // Strip characters that have special meaning inside a PostgREST
+    // .or() filter string (comma separates conditions, %/_ are ILIKE
+    // wildcards, parens are grouping) so a search term containing them
+    // can't break the query or add unintended conditions.
+    const safeSearch = ordersSearch.replace(/[,%_()]/g, '');
+    return q.or(`customer_name.ilike.%${safeSearch}%,customer_phone.ilike.%${safeSearch}%`);
+  };
+
+  let query = window.KEYCAM_SUPABASE
+    .from('orders')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .range(ordersPage * ORDERS_PAGE_SIZE, ordersPage * ORDERS_PAGE_SIZE + ORDERS_PAGE_SIZE - 1);
+
+  if(ordersStatusFilter) query = query.eq('status', ordersStatusFilter);
+  else query = query.or('status.is.null,status.neq.pending');
+  query = applySearch(query);
+
+  let pendingRows = [];
+  if(groupPending){
+    const pres = await applySearch(
+      window.KEYCAM_SUPABASE
+        .from('orders')
+        .select('*')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(200)
+    );
+    if(pres.error) console.error('Failed to load pending orders:', pres.error);
+    else pendingRows = pres.data || [];
+  }
+
+  const { data, error } = await query;
+
+  if(error){
+    body.innerHTML = `<tr><td colspan="8">Failed to load orders: ${error.message}</td></tr>`;
+    return;
+  }
+  ordersCache = {};
+  pendingRows.forEach(o => ordersCache[o.id] = o);
+  (data || []).forEach(o => ordersCache[o.id] = o);
+
+  const showPending = groupPending && pendingRows.length > 0;
+  pendingBox.style.display = showPending ? '' : 'none';
+  otherTitle.style.display = showPending ? '' : 'none';
+  document.querySelector('#pendingOrdersCount').textContent = String(pendingRows.length);
+  pendingBody.innerHTML = showPending ? pendingRows.map(orderRowHTML).join('') : '';
+
+  if(!data.length){
+    body.innerHTML = `<tr><td colspan="8">${showPending ? 'No other orders.' : 'No orders found.'}</td></tr>`;
+  }else{
+    body.innerHTML = data.map(orderRowHTML).join('');
+  }
+
+  document.querySelector('#ordersPageLabel').textContent = `Page ${ordersPage + 1}`;
+}
+
+function round2(n){ return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+
+// Changing the delivery fee moves the order total by the difference, so any
+// discounts already on the order stay exactly as they were.
+function orderTotalWithDelivery(order, deliveryFee){
+  return round2((Number(order.total) || 0) - (Number(order.delivery_fee) || 0) + (Number(deliveryFee) || 0));
+}
+
+function rowDeliveryFee(id){
+  const el = document.querySelector(`#odelivery-${id}`);
+  return el ? Math.max(0, Number(el.value) || 0) : 0;
+}
+
+function rowTotal(id){
+  const order = ordersCache[id];
+  return order ? orderTotalWithDelivery(order, rowDeliveryFee(id)) : 0;
+}
+
+function onDeliveryInput(id){
+  const totalEl = document.querySelector(`#ototal-${id}`);
+  if(totalEl) totalEl.textContent = '$' + rowTotal(id).toFixed(2);
+  // A fully-paid order stays fully paid when the delivery fee changes.
+  if(document.querySelector(`#opaidmode-${id}`).value === 'paid'){
+    document.querySelector(`#opaid-${id}`).value = rowTotal(id).toFixed(2);
+  }
+}
+
+// Recording a payment on a Pending order moves it to Confirmed automatically
+// (choosing "Paid", or typing an amount above 0). Shipped / Cancelled orders
+// are left alone. The change is applied to the row; press Save to store it.
+function autoConfirmIfPaid(id){
+  const statusEl = document.querySelector(`#ostatus-${id}`);
+  if(!statusEl || statusEl.value !== 'pending') return;
+  const mode = document.querySelector(`#opaidmode-${id}`).value;
+  const input = document.querySelector(`#opaid-${id}`);
+  const paid = mode === 'paid' ? rowTotal(id) : (Number(input && input.value) || 0);
+  if(paid > 0){
+    statusEl.value = 'confirmed';
+    statusEl.className = 'status-select confirmed';
+  }
+}
+
+function onPaidAmountInput(id){
+  autoConfirmIfPaid(id);
+}
+
+function updatePaidMode(id){
+  const mode = document.querySelector(`#opaidmode-${id}`).value;
+  const input = document.querySelector(`#opaid-${id}`);
+  if(mode === 'paid'){
+    input.value = rowTotal(id).toFixed(2);
+    input.disabled = true;
+  }else{
+    input.disabled = false;
+    input.focus();
+  }
+  autoConfirmIfPaid(id);
+}
+
+async function saveOrderStatus(id, btn){
+  const status = document.querySelector(`#ostatus-${id}`).value;
+  const paidMode = document.querySelector(`#opaidmode-${id}`).value;
+  const paidInput = document.querySelector(`#opaid-${id}`);
+  const order = ordersCache[id];
+  const deliveryFee = rowDeliveryFee(id);
+  const deliveryChanged = !!order && round2(deliveryFee) !== round2(Number(order.delivery_fee) || 0);
+  const newTotal = order ? (deliveryChanged ? orderTotalWithDelivery(order, deliveryFee) : Number(order.total)) : 0;
+  const paid_amount = paidMode === 'paid'
+    ? (order ? newTotal : (paidInput ? Number(paidInput.value) || 0 : 0))
+    : (paidInput ? Number(paidInput.value) || 0 : 0);
+  const statusEl = document.querySelector(`#ostatus-msg-${id}`);
+  btn.disabled = true;
+
+  // delivery_fee/total are only sent when the fee actually changed, so status
+  // and payment saves keep working even before the migration has been run.
+  const changes = { status, paid_amount };
+  if(deliveryChanged){
+    changes.delivery_fee = round2(deliveryFee);
+    changes.total = newTotal;
+  }
+
+  const { error } = await window.KEYCAM_SUPABASE
+    .from('orders')
+    .update(changes)
+    .eq('id', id);
+
+  btn.disabled = false;
+  if(error){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Failed: ' + error.message + (/delivery_fee/i.test(error.message) ? ' (run tools/migration-orders-delivery-discount.sql first)' : '');
+  }else{
+    const wasPending = !!order && order.status === 'pending';
+    if(order) Object.assign(order, changes);
+    statusEl.style.color = '#3bd1a0';
+    statusEl.textContent = 'Saved ✓';
+    setTimeout(() => statusEl.textContent = '', 2000);
+    loadRevenueDashboard();
+    // Move the row between the Pending box and the list below when its
+    // status just crossed that line.
+    if(!ordersStatusFilter && order && wasPending !== (status === 'pending')){
+      setTimeout(loadOrders, 700);
+    }
+  }
+}
+
+/* =========================
+   INVOICE (PDF export)
+========================= */
+// The invoice builder now lives in shared/invoice.js (business + bank details are at the top of that file).
+const KEYCAM_QR_PATH = 'deskmat/ABA_QR.jpg'; // ABA KHQR image, relative to this page
+let invoiceOrderId = null;
+
+async function buildInvoiceDoc(order){
+  if(!window.KeycamInvoice) return null;
+  return window.KeycamInvoice.build(order, { qrPath: KEYCAM_QR_PATH });
+}
+
+function closeInvoicePreview(){
+  document.querySelector('#invoiceModalBackdrop').classList.remove('open');
+  document.querySelector('#invoicePreviewFrame').src = 'about:blank';
+}
+
+// Thermal receipt (Bluetooth / USB ESC-POS printer) built from the same order
+// data and the same pricing rules as the PDF invoice — see shared/thermal-receipt.js.
+function openThermalReceipt(orderId){
+  const order = ordersCache[orderId];
+  if(!order){ alert('Order not found — try reloading the orders list.'); return; }
+  if(!window.KeycamReceipt){
+    alert('The receipt tool did not load. Make sure shared/thermal-receipt.js is uploaded with the site files.');
+    return;
+  }
+  closeInvoicePreview();
+  window.KeycamReceipt.open(order, { qrPath: KEYCAM_QR_PATH, qrCaption: 'Scan to pay (ABA)' });
+}
+
+async function openInvoicePreview(orderId){
+  const order = ordersCache[orderId];
+  if(!order){ alert('Order not found — try reloading the orders list.'); return; }
+
+  invoiceOrderId = orderId;
+  document.querySelector('#invoicePreviewFrame').srcdoc = '<body style="font-family:sans-serif;color:#8a9a9f;padding:24px;">Building invoice&hellip;';
+  document.querySelector('#invoiceModalBackdrop').classList.add('open');
+
+  const built = await buildInvoiceDoc(order);
+  if(!built){ alert('PDF library did not load. Check your internet connection and try again.'); return; }
+
+  const { doc, invoiceNo } = built;
+  const blobUrl = doc.output('bloburl');
+
+  document.querySelector('#invoicePreviewFrame').removeAttribute('srcdoc');
+  document.querySelector('#invoicePreviewFrame').src = blobUrl;
+  document.querySelector('#invoiceDownloadBtn').onclick = () => doc.save(`${invoiceNo}.pdf`);
+}
+
+document.querySelector('#invoiceReceiptBtn').addEventListener('click', () => {
+  if(invoiceOrderId) openThermalReceipt(invoiceOrderId);
+});
+
+document.querySelector('#invoiceCloseBtn').addEventListener('click', closeInvoicePreview);
+document.querySelector('#invoiceModalBackdrop').addEventListener('click', (e) => {
+  if(e.target.id === 'invoiceModalBackdrop') closeInvoicePreview();
+});
+
+/* =========================
+   REVENUE DASHBOARD
+========================= */
+async function loadRevenueDashboard(){
+  const { data, error } = await window.KEYCAM_SUPABASE
+    .from('orders')
+    .select('total, created_at')
+    .in('status', ['confirmed', 'shipped']);
+
+  if(error){ console.error("Failed to load revenue:", error); return; }
+
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfWeek = new Date(startOfToday);
+  startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const today = { rev: 0, count: 0 };
+  const week = { rev: 0, count: 0 };
+  const month = { rev: 0, count: 0 };
+  const all = { rev: 0, count: 0 };
+
+  (data || []).forEach(o => {
+    const d = new Date(o.created_at);
+    const total = Number(o.total) || 0;
+    all.rev += total; all.count++;
+    if(d >= startOfMonth){ month.rev += total; month.count++; }
+    if(d >= startOfWeek){ week.rev += total; week.count++; }
+    if(d >= startOfToday){ today.rev += total; today.count++; }
+  });
+
+  setRevenueCard('today', today);
+  setRevenueCard('week', week);
+  setRevenueCard('month', month);
+  setRevenueCard('all', all);
+}
+
+function setRevenueCard(key, { rev, count }){
+  const revEl = document.querySelector(`#rev-${key}`);
+  const countEl = document.querySelector(`#rev-${key}-count`);
+  if(revEl) revEl.textContent = '$' + rev.toFixed(2);
+  if(countEl) countEl.textContent = `${count} order${count === 1 ? '' : 's'}`;
+}
+
+/* =========================
+   PCHUM BEN FESTIVAL DISCOUNT SETTINGS
+   Lives on the same store_settings singleton row (id=1) as Deskmat's
+   maintenance_mode/maintenance_discount, but its own festival_discount_*
+   columns — the two toggles are completely independent of each other.
+========================= */
+function isoToLocalInputValue(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+async function loadFestivalDiscountSettings(){
+  const { data, error } = await window.KEYCAM_SUPABASE
+    .from('store_settings')
+    .select('festival_discount_mode, festival_discount_percent, festival_discount_label, festival_discount_starts_at, festival_discount_ends_at')
+    .eq('id', 1)
+    .maybeSingle();
+
+  const modeEl = document.querySelector('#festivalDiscountMode');
+  const pctEl = document.querySelector('#festivalDiscountPercent');
+  const labelEl = document.querySelector('#festivalDiscountLabel');
+  const startEl = document.querySelector('#festivalDiscountStart');
+  const endEl = document.querySelector('#festivalDiscountEnd');
+  const statusEl = document.querySelector('#festivalDiscountStatus');
+
+  if(error){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Failed to load: ' + error.message;
+    return;
+  }
+  modeEl.checked = data ? !!data.festival_discount_mode : false;
+  pctEl.value = data && data.festival_discount_percent != null ? Number(data.festival_discount_percent) : 20;
+  labelEl.value = (data && data.festival_discount_label) || 'Pchum Ben Festival Sale';
+  startEl.value = isoToLocalInputValue(data && data.festival_discount_starts_at);
+  endEl.value = isoToLocalInputValue(data && data.festival_discount_ends_at);
+}
+
+document.querySelector('#saveFestivalDiscountBtn').addEventListener('click', async () => {
+  const btn = document.querySelector('#saveFestivalDiscountBtn');
+  const statusEl = document.querySelector('#festivalDiscountStatus');
+
+  const festival_discount_mode = document.querySelector('#festivalDiscountMode').checked;
+  const pct = Number(document.querySelector('#festivalDiscountPercent').value) || 0;
+  const festival_discount_percent = Math.max(0, Math.min(100, pct));
+  const festival_discount_label = document.querySelector('#festivalDiscountLabel').value.trim() || 'Pchum Ben Festival Sale';
+  const startRaw = document.querySelector('#festivalDiscountStart').value;
+  const endRaw = document.querySelector('#festivalDiscountEnd').value;
+  const festival_discount_starts_at = startRaw ? new Date(startRaw).toISOString() : null;
+  const festival_discount_ends_at = endRaw ? new Date(endRaw).toISOString() : null;
+
+  btn.disabled = true;
+  statusEl.style.color = '#8a9a9f';
+  statusEl.textContent = 'Saving…';
+
+  const { error } = await window.KEYCAM_SUPABASE
+    .from('store_settings')
+    .update({ festival_discount_mode, festival_discount_percent, festival_discount_label, festival_discount_starts_at, festival_discount_ends_at })
+    .eq('id', 1);
+
+  btn.disabled = false;
+  if(error){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Failed: ' + error.message;
+  }else{
+    statusEl.style.color = '#3bd1a0';
+    statusEl.textContent = 'Saved ✓ — live on the storefront now';
+    setTimeout(() => statusEl.textContent = '', 3000);
+  }
+});
+
+document.querySelector('#orderSearch').addEventListener('input', (e) => {
+  clearTimeout(window._orderSearchDebounce);
+  window._orderSearchDebounce = setTimeout(() => {
+    ordersSearch = e.target.value.trim();
+    ordersPage = 0;
+    loadOrders();
+  }, 400);
+});
+
+document.querySelector('#orderStatusFilter').addEventListener('change', (e) => {
+  ordersStatusFilter = e.target.value;
+  ordersPage = 0;
+  loadOrders();
+});
+
+document.querySelector('#ordersPrevPage').addEventListener('click', () => {
+  if(ordersPage > 0){ ordersPage--; loadOrders(); }
+});
+document.querySelector('#ordersNextPage').addEventListener('click', () => {
+  ordersPage++; loadOrders();
+});
+
+document.querySelector('#createOrderBtn').addEventListener('click', () => {
+  if(!window.KeycamCreateOrder){
+    alert('The Create order script did not load. Make sure shared/admin-create-order.js is uploaded with the site files.');
+    return;
+  }
+  window.KeycamCreateOrder.open({
+    onSaved: async (row, openInvoice) => {
+      // Show the new order at the top of an unfiltered list.
+      ordersPage = 0; ordersSearch = ''; ordersStatusFilter = '';
+      document.querySelector('#orderSearch').value = '';
+      document.querySelector('#orderStatusFilter').value = '';
+      await loadOrders();
+      loadRevenueDashboard();
+      if(openInvoice){
+        ordersCache[row.id] = row;
+        openInvoicePreview(row.id);
+      }
+    }
+  });
+});
+
+function editOrder(orderId){
+  const order = ordersCache[orderId];
+  if(!order){ alert('Order not found — try reloading the orders list.'); return; }
+  if(!window.KeycamCreateOrder){
+    alert('The Create order script did not load. Make sure shared/admin-create-order.js is uploaded with the site files.');
+    return;
+  }
+  window.KeycamCreateOrder.open({
+    order,
+    onSaved: async (row, openInvoice) => {
+      await loadOrders();
+      loadRevenueDashboard();
+      if(openInvoice){
+        ordersCache[row.id] = row;
+        openInvoicePreview(row.id);
+      }
+    }
+  });
+}
+
+/* =========================
+   TABS
+========================= */
+const TAB_TITLES = {
+  overview: 'Overview',
+  products: 'Products',
+  inventory: 'Inventory',
+  addproduct: 'Add Product',
+  resin: 'Resin'
+};
+function switchTab(tab){
+  document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.admin-tab-panel').forEach(p => p.style.display = 'none');
+  const panel = document.querySelector(`#tab-${tab}`);
+  if(panel) panel.style.display = 'block';
+  const title = document.querySelector('#adminPageTitle');
+  if(title) title.textContent = TAB_TITLES[tab] || '';
+}
+document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchTab(btn.dataset.tab);
+    if(btn.dataset.tab === 'inventory') loadInventory();
+    if(btn.dataset.tab === 'resin') loadResinAdmin();
+  });
+});
+
+/* =========================
+   AUTH — same pattern & Supabase project as deskmat/admin.html,
+   so the same login works here too.
+========================= */
+const loginView = document.querySelector('#loginView');
+const adminView = document.querySelector('#adminView');
+const loginForm = document.querySelector('#loginForm');
+const loginError = document.querySelector('#loginError');
+const loginSubmit = document.querySelector('#loginSubmit');
+
+async function showAdmin(){
+  loginView.style.display = 'none';
+  adminView.style.display = 'block';
+  loadProducts();
+  loadOrders();
+  loadRevenueDashboard();
+  loadFestivalDiscountSettings();
+  startIdleTimer();
+}
+function showLogin(){
+  adminView.style.display = 'none';
+  loginView.style.display = 'flex';
+  stopIdleTimer();
+}
+
+async function checkSession(){
+  const { data } = await window.KEYCAM_SUPABASE.auth.getSession();
+  if(data.session){ showAdmin(); } else { showLogin(); }
+}
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  loginError.style.display = 'none';
+  loginSubmit.disabled = true;
+  loginSubmit.textContent = 'Signing in…';
+
+  const email = document.querySelector('#loginEmail').value.trim();
+  const password = document.querySelector('#loginPassword').value;
+  const { error } = await window.KEYCAM_SUPABASE.auth.signInWithPassword({ email, password });
+
+  loginSubmit.disabled = false;
+  loginSubmit.textContent = 'Sign in';
+
+  if(error){
+    loginError.textContent = 'Incorrect email or password.';
+    loginError.style.display = 'block';
+    return;
+  }
+  showAdmin();
+});
+
+document.querySelector('#signOutBtn').addEventListener('click', async () => {
+  await window.KEYCAM_SUPABASE.auth.signOut();
+  showLogin();
+});
+
+const IDLE_LIMIT_MS = 10 * 60 * 1000;
+let idleTimer = null;
+function startIdleTimer(){
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(async () => {
+    await window.KEYCAM_SUPABASE.auth.signOut();
+    loginError.textContent = 'Signed out after 10 minutes of inactivity.';
+    loginError.style.display = 'block';
+    showLogin();
+  }, IDLE_LIMIT_MS);
+}
+function stopIdleTimer(){ clearTimeout(idleTimer); }
+['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt =>
+  document.addEventListener(evt, () => {
+    if(adminView.style.display === 'block') startIdleTimer();
+  }, { passive: true })
+);
+window.addEventListener('pagehide', () => { sessionStorage.clear(); });
+window.addEventListener('pageshow', (event) => {
+  if(event.persisted){ checkSession(); }
+});
+
+/* =========================
+   HELPERS
+========================= */
+function escapeAttr(s){
+  return (s || '').toString().replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+// Standard variant groups. If a row's saved group_name doesn't match one
+// of these (older/custom data), it's appended as an extra selected
+// option so editing the row never silently drops/changes its value.
+const VARIANT_GROUP_PRESETS = ['Color', 'Quantity', 'Character'];
+function variantGroupOptionsHTML(selected){
+  const opts = [`<option value="" ${!selected ? 'selected' : ''}>Select group…</option>`];
+  VARIANT_GROUP_PRESETS.forEach(g => {
+    opts.push(`<option value="${g}" ${g === selected ? 'selected' : ''}>${g}</option>`);
+  });
+  if(selected && !VARIANT_GROUP_PRESETS.includes(selected)){
+    opts.push(`<option value="${escapeAttr(selected)}" selected>${selected}</option>`);
+  }
+  return opts.join('');
+}
+
+// Default Shipping / Payment text applied to every product unless that
+// product has its own value saved. Kept in sync with product.html.
+const DEFAULT_SHIPPING_INFO = `Delivery Fee
+========
+- Phnom Penh 1.5$-3$ ( Grab express, fee depends on exactly distance)
+- Province 1.5$ Fix ( VET J&T....)
+- COD delivery 1.5$ + COD fee 0.5$
+🆓 Free delivery on Full Customize
+Info for delivery
+==========
+👉For delivery to door ( ZTO, J&T, Grab)
+- Phone number ( Optional )
+- Telegram
+- Location Map
+- Building name
+👉Pick up ( VET, J&T, ZTO)
+- Phone number
+- Address`;
+
+const DEFAULT_PAYMENT_INFO = `Payment Method
+========
+🏦Local Bank: ABA Aclida ( KHQR )
+🚚Cash On delivery ( ZTO express )
+🟠Cryptocurrency ( Binance.... )
+🟢<100$ => $1.015/USDT
+🟢>100$ =>$1.006/USDT`;
+
+function slugifyPath(text){
+  return (text || '').toString().toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'item';
+}
+
+// Turns a public Supabase Storage URL into the path Storage APIs expect
+// (the part after /object/public/keycam-images/). Returns null for
+// anything that isn't a keycam-images URL (e.g. already null/empty).
+function storagePathFromUrl(url){
+  if(!url) return null;
+  const marker = '/storage/v1/object/public/keycam-images/';
+  const idx = url.indexOf(marker);
+  if(idx === -1) return null;
+  return decodeURIComponent(url.slice(idx + marker.length));
+}
+
+function generateThumbnail(file, maxDim = 600, quality = 0.82){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width, height } = img;
+      if(width > height){
+        if(width > maxDim){ height = Math.round(height * maxDim / width); width = maxDim; }
+      }else{
+        if(height > maxDim){ width = Math.round(width * maxDim / height); height = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      canvas.toBlob(blob => {
+        URL.revokeObjectURL(url);
+        if(blob) resolve(blob); else reject(new Error('Thumbnail generation failed'));
+      }, 'image/webp', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image')); };
+    img.src = url;
+  });
+}
+
+// Same idea as generateThumbnail, but starting from an already-uploaded
+// image URL instead of a local File. Used when setting an existing
+// gallery image as the cover. Resolves to null (not a rejection) if the
+// browser can't read the remote image back (e.g. a CORS quirk) so
+// callers can fall back to just reusing the full-size URL.
+function generateThumbnailFromUrl(url, maxDim = 600, quality = 0.82){
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try{
+        let { width, height } = img;
+        if(width > height){
+          if(width > maxDim){ height = Math.round(height * maxDim / width); width = maxDim; }
+        }else{
+          if(height > maxDim){ width = Math.round(width * maxDim / height); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        canvas.toBlob(blob => resolve(blob || null), 'image/webp', quality);
+      }catch(e){ resolve(null); }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+// Longest side, in px, for images stored in Supabase. Originals are resized
+// (and re-encoded as WebP) in the browser before upload so full-resolution
+// files never use up storage. Change this one number to go bigger/smaller.
+const MAX_UPLOAD_DIM = 1600;
+
+// Resizes an image file to `scale` (0-1) of its original dimensions, then caps
+// the longest side at MAX_UPLOAD_DIM, re-encoded as webp. If the image is
+// already small enough (and scale is 1) the original file is returned
+// untouched. Backs the "Standard / Reduce 70% / Reduce 50%" upload toggle,
+// separate from generateThumbnail (always small, for the gallery strip/cover).
+function resizeImageToScale(file, scale, quality = 0.85){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = (!scale || scale > 1) ? 1 : scale;
+      let width = Math.max(1, Math.round(img.naturalWidth * s));
+      let height = Math.max(1, Math.round(img.naturalHeight * s));
+      const longest = Math.max(width, height);
+      if(longest > MAX_UPLOAD_DIM){
+        const k = MAX_UPLOAD_DIM / longest;
+        width = Math.max(1, Math.round(width * k));
+        height = Math.max(1, Math.round(height * k));
+      }
+      if(width === img.naturalWidth && height === img.naturalHeight){
+        URL.revokeObjectURL(url);
+        return resolve(file); // already within the limit — upload untouched
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      canvas.toBlob(blob => {
+        URL.revokeObjectURL(url);
+        if(blob) resolve(blob); else reject(new Error('Image resize failed'));
+      }, 'image/webp', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image')); };
+    img.src = url;
+  });
+}
+
+// Same as uploadCatalogImage, but applies the upload-size toggle and the
+// MAX_UPLOAD_DIM cap first. Images already within the limit are uploaded as
+// the original file; anything larger goes up as a resized .webp instead.
+async function uploadCatalogImageScaled(file, category, nameForSlug, scale){
+  const blob = await resizeImageToScale(file, scale);
+  if(blob === file) return uploadCatalogImage(file, category, nameForSlug);
+  const rand = Math.random().toString(16).slice(2, 8);
+  const path = `catalog/${category}/${slugifyPath(nameForSlug)}-${rand}.webp`;
+  const { error } = await window.KEYCAM_SUPABASE.storage
+    .from('keycam-images')
+    .upload(path, blob, { contentType: 'image/webp', upsert: true });
+  if(error) throw new Error('Image upload failed: ' + error.message);
+  return window.KEYCAM_SUPABASE.storage.from('keycam-images').getPublicUrl(path).data.publicUrl;
+}
+
+// Markup + wiring for the reusable "Full size / Reduce 70% / Reduce 50%"
+// toggle. containerId's element ends up with data-scale set to whichever
+// button is active (default "1" = full size, matching the old behavior).
+function uploadScaleToggleHTML(containerId){
+  return `
+    <div class="upload-scale-toggle" id="${containerId}" data-scale="1">
+      <span class="upload-scale-label">Upload size:</span>
+      <button type="button" class="scale-btn active" data-scale="1">Standard (max 1600px)</button>
+      <button type="button" class="scale-btn" data-scale="0.7">Reduce 70%</button>
+      <button type="button" class="scale-btn" data-scale="0.5">Reduce 50%</button>
+    </div>
+  `;
+}
+function wireUploadScaleToggle(containerId){
+  const el = document.querySelector(`#${containerId}`);
+  if(!el) return;
+  el.querySelectorAll('.scale-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      el.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      el.dataset.scale = btn.dataset.scale;
+    });
+  });
+}
+
+// Uploads one File into the keycam-images bucket under catalog/<category>/
+// and returns its public URL. Reused by both product creation and the
+// per-product Images manager.
+async function uploadCatalogImage(file, category, nameForSlug){
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const rand = Math.random().toString(16).slice(2, 8);
+  const path = `catalog/${category}/${slugifyPath(nameForSlug)}-${rand}.${ext}`;
+  const { error } = await window.KEYCAM_SUPABASE.storage
+    .from('keycam-images')
+    .upload(path, file, { contentType: file.type, upsert: true });
+  if(error) throw new Error('Image upload failed: ' + error.message);
+  return window.KEYCAM_SUPABASE.storage.from('keycam-images').getPublicUrl(path).data.publicUrl;
+}
+
+/* =========================
+   PRODUCTS LIST (catalog_products)
+========================= */
+const PAGE_SIZE = 25;
+let currentPage = 0;
+let currentSearch = '';
+let currentCategory = '';
+let currentSort = 'date';
+const openVariantPanels = new Set(); // product ids currently expanded
+const openImagePanels = new Set(); // product ids with the Images panel expanded
+const openInfoPanels = new Set(); // product ids with the Info panel expanded
+const openComponentPanels = new Set(); // product ids with the Built From panel expanded
+
+async function loadProducts(){
+  const body = document.querySelector('#productsBody');
+  body.innerHTML = `<tr><td colspan="9">Loading…</td></tr>`;
+
+  let query = window.KEYCAM_SUPABASE
+    .from('catalog_products')
+    .select('*')
+    .range(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE - 1);
+
+  if(currentSearch) query = query.ilike('name', `%${currentSearch}%`);
+  if(currentCategory){
+    // "keyboard:barebone" style values narrow by category AND subtype;
+    // plain "accessories"/"mouse" narrow by category only.
+    const [cat, subtype] = currentCategory.split(':');
+    query = query.eq('category', cat);
+    if(subtype) query = query.eq('subtype', subtype);
+  }
+  query = currentSort === 'name'
+    ? query.order('name')
+    : query.order('created_at', { ascending: false });
+
+  const { data, error } = await query;
+
+  if(error){
+    body.innerHTML = `<tr><td colspan="9">Failed to load: ${error.message}</td></tr>`;
+    return;
+  }
+  if(!data.length){
+    body.innerHTML = `<tr><td colspan="9">No products found.</td></tr>`;
+  }else{
+    body.innerHTML = data.map(p => productRowHTML(p)).join('');
+    // Re-open any variant/image panels that were open before this reload
+    data.forEach(p => {
+      if(openVariantPanels.has(p.id)) toggleVariants(p.id, true);
+      if(openImagePanels.has(p.id)) toggleImages(p.id, true);
+      if(openInfoPanels.has(p.id)) toggleInfo(p.id, true);
+      if(openComponentPanels.has(p.id)) toggleComponents(p.id, true);
+    });
+  }
+  document.querySelector('#pageLabel').textContent = `Page ${currentPage + 1}`;
+}
+
+/* =========================
+   ROW ACTION MENUS ("Details ▾" / "⋯")
+   Small popovers replacing what used to be a row of 8 separate
+   buttons. Only one open at a time; clicking elsewhere closes it.
+========================= */
+function closeRowMenus(){
+  document.querySelectorAll('.row-menu-popover.open').forEach(p => {
+    p.classList.remove('open', 'is-fixed');
+    p.style.position = '';
+    p.style.top = '';
+    p.style.right = '';
+    p.style.left = '';
+    p.style.maxHeight = '';
+    p.style.visibility = '';
+  });
+}
+function toggleRowMenu(productId, which, trigger){
+  const menu = document.querySelector(`#${which}-menu-${productId}`);
+  const wasOpen = menu.classList.contains('open');
+  closeRowMenus();
+  if(!wasOpen){
+    // Position against the trigger so the menu is not clipped by the
+    // horizontal table scroller on tablet-sized screens, and flip it up
+    // when there is not enough room below.
+    if(trigger){
+      const r = trigger.getBoundingClientRect();
+      const gap = 4, margin = 8;
+      menu.style.position = 'fixed';
+      menu.style.left = 'auto';
+      menu.style.right = Math.round(window.innerWidth - r.right) + 'px';
+      menu.style.top = Math.round(r.bottom + gap) + 'px';
+      menu.classList.add('is-fixed', 'open');
+      menu.style.visibility = 'hidden';
+
+      const spaceBelow = window.innerHeight - r.bottom - gap - margin;
+      const spaceAbove = r.top - gap - margin;
+      const height = menu.offsetHeight;
+      if(height > spaceBelow){
+        if(spaceAbove > spaceBelow){
+          menu.style.top = Math.round(Math.max(margin, r.top - Math.min(height, spaceAbove) - gap)) + 'px';
+          if(height > spaceAbove) menu.style.maxHeight = Math.round(spaceAbove) + 'px';
+        }else{
+          menu.style.maxHeight = Math.round(Math.max(140, spaceBelow)) + 'px';
+        }
+      }
+      menu.style.visibility = '';
+    }
+    setTimeout(() => {
+      document.addEventListener('click', closeRowMenusOnOutsideClick, { once: true, capture: true });
+      window.addEventListener('scroll', closeRowMenus, { once: true, capture: true });
+    }, 0);
+  }
+}
+function closeRowMenusOnOutsideClick(e){
+  if(e.target.closest('.row-menu-popover') || e.target.closest('.row-actions button')) return;
+  closeRowMenus();
+}
+
+function productRowHTML(p){
+  const name = escapeAttr(p.name);
+  return `
+    <tr data-id="${p.id}" class="${p.archived ? 'archived' : ''}">
+      <td><img src="${p.thumbnail || p.image || ''}" alt="" onerror="this.style.visibility='hidden'"></td>
+      <td><input type="text" value="${name}" id="name-${p.id}" aria-label="Product name"></td>
+      <td>
+        <select id="category-${p.id}" aria-label="Category" onchange="onRowCategoryChange('${p.id}')">
+          <option value="keyboard" ${p.category==='keyboard'?'selected':''}>Keyboard</option>
+          <option value="accessories" ${p.category==='accessories'?'selected':''}>Accessories</option>
+          <option value="mouse" ${p.category==='mouse'?'selected':''}>Mouse</option>
+        </select>
+      </td>
+      <td id="subtype-cell-${p.id}">${rowSubtypeSelectHTML(p)}</td>
+      <td><input type="number" step="0.01" min="0" value="${p.base_price ?? ''}" id="price-${p.id}" aria-label="Base price" placeholder="—"></td>
+      <td><input type="number" step="1" min="0" max="100" value="${p.discount_percent ?? ''}" id="discount-${p.id}" aria-label="Discount percent" placeholder="—" style="width:70px;"></td>
+      <td>
+        <div class="stock-cell">
+          <input type="number" step="1" min="0" value="${p.stock_qty ?? ''}" id="stock-${p.id}" aria-label="Stock quantity" placeholder="—" title="Only used if this product has no variants — otherwise track stock per-variant in the Variants panel.">
+          <span id="stock-badge-${p.id}">${stockBadgeHTML(p.stock_qty)}</span>
+        </div>
+      </td>
+      <td><input type="number" value="${p.sort_order ?? 0}" id="sort-${p.id}" aria-label="Sort order" style="width:60px;"></td>
+      <td>
+        <div class="row-actions">
+          <button class="admin-btn row-save" onclick="saveProduct('${p.id}', this)">Save</button>
+          <button class="admin-btn secondary" onclick="toggleRowMenu('${p.id}', 'details', this)">Manage ▾</button>
+          <div class="row-menu-popover" id="details-menu-${p.id}">
+            <button class="admin-btn secondary" onclick="closeRowMenus(); toggleInfo('${p.id}')">Info</button>
+            <button class="admin-btn secondary" onclick="closeRowMenus(); toggleImages('${p.id}')">Images</button>
+            <button class="admin-btn secondary" onclick="closeRowMenus(); toggleVariants('${p.id}')">Variants</button>
+            <button class="admin-btn secondary" onclick="closeRowMenus(); toggleComponents('${p.id}')">Built From</button>
+            <span class="row-menu-sep"></span>
+            <button class="admin-btn success" onclick="closeRowMenus(); duplicateProduct('${p.id}', this)">Duplicate</button>
+            <button class="admin-btn secondary" onclick="closeRowMenus(); toggleArchive('${p.id}', ${!!p.archived}, this)">${p.archived ? 'Unarchive' : 'Archive'}</button>
+            <button class="admin-btn danger" onclick="closeRowMenus(); deleteProduct('${p.id}', this)">Delete</button>
+          </div>
+        </div>
+        <span class="admin-status" id="status-${p.id}"></span>
+      </td>
+    </tr>
+    <tr class="variant-row" id="info-row-${p.id}" style="display:none;">
+      <td colspan="9"><div class="image-panel" id="info-panel-${p.id}"></div></td>
+    </tr>
+    <tr class="variant-row" id="image-row-${p.id}" style="display:none;">
+      <td colspan="9"><div class="image-panel" id="image-panel-${p.id}"></div></td>
+    </tr>
+    <tr class="variant-row" id="variant-row-${p.id}" style="display:none;">
+      <td colspan="9"><div class="variant-panel" id="variant-panel-${p.id}"></div></td>
+    </tr>
+    <tr class="variant-row" id="component-row-${p.id}" style="display:none;">
+      <td colspan="9"><div class="variant-panel" id="component-panel-${p.id}"></div></td>
+    </tr>
+  `;
+}
+
+function rowSubtypeSelectHTML(p){
+  const opts = SUBTYPES[p.category] || [];
+  if(!opts.length) return '<span class="badge">—</span>';
+  return `<select id="subtype-${p.id}" aria-label="Subtype">${opts.map(s =>
+    `<option value="${s}" ${s === p.subtype ? 'selected' : ''}>${SUBTYPE_LABELS[s] || s}</option>`
+  ).join('')}</select>`;
+}
+
+function onRowCategoryChange(id){
+  const cat = document.querySelector(`#category-${id}`).value;
+  document.querySelector(`#subtype-cell-${id}`).innerHTML = rowSubtypeSelectHTML({ id, category: cat, subtype: null });
+}
+
+// Mark a product row as edited so its Save button becomes the only loud
+// control in the table until the change is written back.
+function markProductRowDirty(e){
+  const row = e.target && e.target.closest ? e.target.closest('#productsBody tr[data-id]') : null;
+  if(row) row.classList.add('is-dirty');
+}
+document.addEventListener('input', markProductRowDirty);
+document.addEventListener('change', markProductRowDirty);
+
+async function saveProduct(id, btn){
+  const name = document.querySelector(`#name-${id}`).value.trim();
+  const category = document.querySelector(`#category-${id}`).value;
+  const subtypeEl = document.querySelector(`#subtype-${id}`);
+  const subtype = subtypeEl ? subtypeEl.value : null;
+  const priceRaw = document.querySelector(`#price-${id}`).value;
+  const base_price = priceRaw === '' ? null : parseFloat(priceRaw);
+  const discountRaw = document.querySelector(`#discount-${id}`).value;
+  const discount_percent = discountRaw === '' ? null : Math.max(0, Math.min(100, parseFloat(discountRaw)));
+  const stockRaw = document.querySelector(`#stock-${id}`).value;
+  const stock_qty = stockRaw === '' ? null : Math.max(0, parseInt(stockRaw, 10) || 0);
+  const sort_order = parseInt(document.querySelector(`#sort-${id}`).value, 10) || 0;
+  const statusEl = document.querySelector(`#status-${id}`);
+
+  btn.disabled = true;
+  // Specs / Collection / Theme / Profile are edited in the Details ▾ →
+  // Info panel now (see saveInfo()), not here — this Save only covers
+  // what's actually visible in the collapsed row.
+  const { error } = await window.KEYCAM_SUPABASE
+    .from('catalog_products')
+    .update({ name, category, subtype, base_price, discount_percent, stock_qty, sort_order })
+    .eq('id', id);
+
+  btn.disabled = false;
+  if(error){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Failed: ' + error.message;
+  }else{
+    const badgeEl = document.querySelector(`#stock-badge-${id}`);
+    if(badgeEl) badgeEl.innerHTML = stockBadgeHTML(stock_qty);
+    statusEl.style.color = '#3bd1a0';
+    statusEl.textContent = 'Saved ✓';
+    const row = btn.closest('tr');
+    if(row) row.classList.remove('is-dirty');
+    setTimeout(() => statusEl.textContent = '', 2000);
+  }
+}
+
+async function toggleArchive(id, isArchived, btn){
+  btn.disabled = true;
+  const { error } = await window.KEYCAM_SUPABASE
+    .from('catalog_products')
+    .update({ archived: !isArchived })
+    .eq('id', id);
+  btn.disabled = false;
+  if(error){ alert('Failed: ' + error.message); return; }
+  refreshProductPickerList(); // archived products should drop out of "Built From" pickers
+  loadProducts();
+}
+
+async function duplicateProduct(id, btn){
+  btn.disabled = true;
+  const statusEl = document.querySelector(`#status-${id}`);
+  if(statusEl){ statusEl.style.color = '#8a9a9f'; statusEl.textContent = 'Loading…'; }
+
+  try{
+    const { data: product, error: pErr } = await window.KEYCAM_SUPABASE.from('catalog_products').select('*').eq('id', id).single();
+    if(pErr) throw new Error(pErr.message);
+    const [{ data: variants }, { data: images }, { data: components }] = await Promise.all([
+      window.KEYCAM_SUPABASE.from('catalog_variants').select('*').eq('product_id', id).order('sort_order'),
+      window.KEYCAM_SUPABASE.from('catalog_product_images').select('*').eq('product_id', id).order('sort_order'),
+      window.KEYCAM_SUPABASE.from('catalog_product_components').select('*').eq('product_id', id).order('sort_order')
+    ]);
+
+    await fillAddProductFormFrom(product, variants || [], images || [], components || []);
+
+    if(statusEl) statusEl.textContent = '';
+  }catch(err){
+    alert('Could not load product to duplicate: ' + err.message);
+  }
+  btn.disabled = false;
+}
+
+// Duplicate no longer inserts a DB row directly — it loads the source
+// product into the Add Product form (same tab used for brand-new
+// products) so the person can review/tweak it before anything is saved.
+// Nothing touches the database until they click "Create Product" there;
+// images are re-fetched as real files so they upload to fresh storage
+// paths through the normal create-product path, same as any other pick.
+async function fillAddProductFormFrom(product, variants, images, components){
+  switchTab('addproduct');
+
+  // Clear out anything already sitting in the Add Product form first —
+  // otherwise a half-filled-in "new" product and this copy would merge.
+  newProductImageFiles = [];
+  syncNewImageInput();
+  document.querySelector('#newVariantsBody').innerHTML = '';
+  document.querySelector('#newComponentsBody').innerHTML = '';
+
+  document.querySelector('#newCategory').value = product.category;
+  refreshSubtypeSelect();
+  if(product.subtype) document.querySelector('#newSubtype').value = product.subtype;
+  document.querySelector('#newName').value = `${product.name} (Copy)`;
+  document.querySelector('#newBasePrice').value = product.base_price ?? '';
+  document.querySelector('#newDiscountPercent').value = product.discount_percent ?? '';
+  document.querySelector('#newCollection').value = product.collection || '';
+  document.querySelector('#newTheme').value = product.theme || '';
+  document.querySelector('#newProfile').value = product.profile || '';
+  refreshThemeProfileFields();
+  document.querySelector('#newSpecs').value = product.specs || '';
+  document.querySelector('#newDescription').value = product.description || '';
+  document.querySelector('#newShippingInfo').value = product.shipping_info || DEFAULT_SHIPPING_INFO;
+  document.querySelector('#newPaymentInfo').value = product.payment_info || DEFAULT_PAYMENT_INFO;
+
+  const statusEl = document.querySelector('#createProductStatus');
+
+  // Images — pulled down as real files (not just copied URLs) so they go
+  // through uploadCatalogImageScaled like any freshly picked image would,
+  // landing at a brand new storage path once Create Product runs. Falls
+  // back to the standalone cover image if there's no gallery yet.
+  const sourceImages = images.length ? images : (product.image ? [{ url: product.image }] : []);
+  const urlToFileId = {};
+  for(let i = 0; i < sourceImages.length; i++){
+    const im = sourceImages[i];
+    try{
+      if(statusEl){ statusEl.style.color = '#8a9a9f'; statusEl.textContent = `Loading image ${i + 1} of ${sourceImages.length}…`; }
+      const res = await fetch(im.url);
+      if(!res.ok) throw new Error('fetch failed');
+      const blob = await res.blob();
+      const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      const file = new File([blob], `copy-${i + 1}.${ext}`, { type: blob.type || 'image/jpeg' });
+      addNewProductImageFiles([file]);
+      urlToFileId[im.url] = file._kcId;
+    }catch(e){
+      console.error('Could not load image for duplicate:', im.url, e);
+    }
+  }
+
+  variants.forEach(v => {
+    addNewVariantRow();
+    const row = document.querySelector('#newVariantsBody').lastElementChild;
+    const tmpId = row.dataset.vid;
+    const vgroupSel = document.querySelector(`#newvgroup-${tmpId}`);
+    if(v.group_name && !Array.from(vgroupSel.options).some(o => o.value === v.group_name)){
+      vgroupSel.insertAdjacentHTML('beforeend', `<option value="${escapeAttr(v.group_name)}">${v.group_name}</option>`);
+    }
+    vgroupSel.value = v.group_name || '';
+    document.querySelector(`#newvoption-${tmpId}`).value = v.option_label || '';
+    document.querySelector(`#newvprice-${tmpId}`).value = v.price ?? '';
+    document.querySelector(`#newvsort-${tmpId}`).value = v.sort_order ?? 0;
+    if(v.in_stock === false) toggleNewVariantStock(tmpId);
+    if(v.image && urlToFileId[v.image]) pickNewVariantImage(tmpId, urlToFileId[v.image]);
+  });
+
+  for(const c of components){
+    await addNewComponentRow();
+    const row = document.querySelector('#newComponentsBody').lastElementChild;
+    const tmpId = row.dataset.cid;
+    const sel = document.querySelector(`#newccomponent-${tmpId}`);
+    if(sel) sel.value = c.component_product_id;
+    if(c.role_label){
+      if(!COMPONENT_ROLES.includes(c.role_label)) COMPONENT_ROLES.push(c.role_label);
+      const roleSel = document.querySelector(`#newcrole-${tmpId}`);
+      if(roleSel){ roleSel.innerHTML = roleOptionsHTML(c.role_label); roleSel.value = c.role_label; }
+    }
+    document.querySelector(`#newcsort-${tmpId}`).value = c.sort_order ?? 0;
+  }
+
+  if(statusEl){
+    statusEl.style.color = '#8a9a9f';
+    statusEl.textContent = `Loaded from "${product.name}" — review and click Create Product to save as a new product.`;
+  }
+  document.querySelector('#newName').focus();
+  document.querySelector('#newName').select();
+  document.querySelector('#tab-addproduct').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function deleteProduct(id, btn){
+  if(!confirm('Delete this product permanently? This also deletes its variants, images, and the image files in storage. Cannot be undone.')) return;
+  btn.disabled = true;
+
+  try{
+    // Gather every file this product owns BEFORE deleting the rows that
+    // point to them — once the product row is gone (and cascades take its
+    // catalog_product_images rows with it), these URLs are unrecoverable.
+    const { data: product } = await window.KEYCAM_SUPABASE
+      .from('catalog_products')
+      .select('image, thumbnail')
+      .eq('id', id)
+      .single();
+
+    const { data: images } = await window.KEYCAM_SUPABASE
+      .from('catalog_product_images')
+      .select('url, thumb_url')
+      .eq('product_id', id);
+
+    const urls = [
+      product?.image, product?.thumbnail,
+      ...(images || []).flatMap(im => [im.url, im.thumb_url])
+    ];
+    const paths = [...new Set(urls.map(storagePathFromUrl).filter(Boolean))];
+
+    const { error } = await window.KEYCAM_SUPABASE.from('catalog_products').delete().eq('id', id);
+    if(error) throw new Error(error.message);
+
+    if(paths.length){
+      const { error: rmErr } = await window.KEYCAM_SUPABASE.storage.from('keycam-images').remove(paths);
+      // Product + DB rows are already gone at this point — a storage cleanup
+      // miss shouldn't block the delete or need a retry from the user, just
+      // log it so an orphan file isn't a silent mystery later.
+      if(rmErr) console.error('Product deleted, but some storage files could not be removed:', rmErr);
+    }
+  }catch(err){
+    alert('Delete failed: ' + err.message);
+    btn.disabled = false;
+    return;
+  }
+  document.querySelector(`tr[data-id="${id}"]`)?.remove();
+  document.querySelector(`#variant-row-${id}`)?.remove();
+  document.querySelector(`#image-row-${id}`)?.remove();
+  document.querySelector(`#info-row-${id}`)?.remove();
+  document.querySelector(`#component-row-${id}`)?.remove();
+  openVariantPanels.delete(id);
+  openImagePanels.delete(id);
+  openComponentPanels.delete(id);
+  openInfoPanels.delete(id);
+  delete variantImagesCache[id];
+  refreshProductPickerList();
+}
+
+document.querySelector('#productSearch').addEventListener('input', (e) => {
+  clearTimeout(window._searchDebounce);
+  window._searchDebounce = setTimeout(() => {
+    currentSearch = e.target.value.trim();
+    currentPage = 0;
+    loadProducts();
+  }, 400);
+});
+document.querySelector('#categoryFilter').addEventListener('change', (e) => {
+  currentCategory = e.target.value;
+  currentPage = 0;
+  loadProducts();
+});
+document.querySelector('#sortFilter').addEventListener('change', (e) => {
+  currentSort = e.target.value;
+  currentPage = 0;
+  loadProducts();
+});
+document.querySelector('#prevPage').addEventListener('click', () => {
+  if(currentPage > 0){ currentPage--; loadProducts(); }
+});
+document.querySelector('#nextPage').addEventListener('click', () => {
+  currentPage++; loadProducts();
+});
+
+/* =========================
+   INFO (description / shipping / payment, bullet text per line)
+========================= */
+async function toggleInfo(productId, forceOpen){
+  const row = document.querySelector(`#info-row-${productId}`);
+  if(!row) return;
+  const isOpen = row.style.display !== 'none';
+
+  if(isOpen && !forceOpen){
+    row.style.display = 'none';
+    openInfoPanels.delete(productId);
+    return;
+  }
+
+  row.style.display = 'table-row';
+  openInfoPanels.add(productId);
+  await loadInfo(productId);
+}
+
+async function loadInfo(productId){
+  const panel = document.querySelector(`#info-panel-${productId}`);
+  panel.innerHTML = 'Loading…';
+
+  const { data, error } = await window.KEYCAM_SUPABASE
+    .from('catalog_products')
+    .select('specs, collection, theme, profile, category, subtype, description, shipping_info, payment_info')
+    .eq('id', productId)
+    .single();
+
+  if(error){
+    panel.innerHTML = `Failed to load: ${error.message}`;
+    return;
+  }
+
+  const shippingIsDefault = !data.shipping_info;
+  const paymentIsDefault = !data.payment_info;
+  const showTheme = data.category === 'keyboard' && ['prebuild','customized','keycap'].includes(data.subtype);
+  const showProfile = data.category === 'keyboard' && data.subtype === 'keycap';
+  const specs = escapeAttr(data.specs);
+  const collection = escapeAttr(data.collection);
+  const theme = escapeAttr(data.theme);
+  const profile = escapeAttr(data.profile);
+
+  panel.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+      <div class="admin-field" style="margin-bottom:0;">
+        <label>Specs (short line shown on the card)</label>
+        <input type="text" value="${specs}" id="info-specs-${productId}" placeholder="e.g. 75% Layout · Hotswap · Aluminum case">
+      </div>
+      <div class="admin-field" style="margin-bottom:0;">
+        <label>Collection / brand</label>
+        <input type="text" value="${collection}" id="info-collection-${productId}" placeholder="e.g. Gateron, Naruto Series">
+      </div>
+      ${showTheme ? `
+      <div class="admin-field" style="margin-bottom:0;">
+        <label>Theme (filter only)</label>
+        <input type="text" value="${theme}" id="info-theme-${productId}" list="themeSuggestions" placeholder="e.g. Anime, Minimalist, Myth">
+      </div>` : `<input type="hidden" id="info-theme-${productId}" value="${theme}">`}
+      ${showProfile ? `
+      <div class="admin-field" style="margin-bottom:0;">
+        <label>Profile (keycap filter only)</label>
+        <input type="text" value="${profile}" id="info-profile-${productId}" list="profileSuggestions" placeholder="Cherry, OEM, or MDA">
+      </div>` : `<input type="hidden" id="info-profile-${productId}" value="${profile}">`}
+    </div>
+    <p style="color:#8a9a9f;font-size:11px;margin:0 0 12px;">One line = one bullet point on the product page. Description left blank won't show. Shipping/Payment fall back to the site-wide default (shown pre-filled below) until you edit and save them for this product.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+      <div class="admin-field" style="margin-bottom:0;">
+        <label>Description</label>
+        <textarea id="info-description-${productId}" rows="5">${escapeAttr(data.description)}</textarea>
+      </div>
+      <div class="admin-field" style="margin-bottom:0;">
+        <label>Shipping${shippingIsDefault ? ' <span style="color:#8a9a9f;font-weight:400;">(default)</span>' : ''}</label>
+        <textarea id="info-shipping-${productId}" rows="5">${escapeAttr(data.shipping_info || DEFAULT_SHIPPING_INFO)}</textarea>
+      </div>
+      <div class="admin-field" style="margin-bottom:0;">
+        <label>Payment${paymentIsDefault ? ' <span style="color:#8a9a9f;font-weight:400;">(default)</span>' : ''}</label>
+        <textarea id="info-payment-${productId}" rows="5">${escapeAttr(data.payment_info || DEFAULT_PAYMENT_INFO)}</textarea>
+      </div>
+    </div>
+    <div class="admin-btn-row" style="margin-top:10px;">
+      <button class="admin-btn" onclick="saveInfo('${productId}', this)">Save</button>
+      <button class="admin-btn admin-btn-secondary" onclick="resetInfoToDefault('${productId}')" type="button">Reset Shipping/Payment to default</button>
+      <span class="admin-status" id="info-status-${productId}"></span>
+    </div>
+  `;
+}
+
+function resetInfoToDefault(productId){
+  document.querySelector(`#info-shipping-${productId}`).value = DEFAULT_SHIPPING_INFO;
+  document.querySelector(`#info-payment-${productId}`).value = DEFAULT_PAYMENT_INFO;
+}
+
+async function saveInfo(productId, btn){
+  const statusEl = document.querySelector(`#info-status-${productId}`);
+  const specs = document.querySelector(`#info-specs-${productId}`).value.trim() || null;
+  const collection = document.querySelector(`#info-collection-${productId}`).value.trim() || null;
+  const theme = document.querySelector(`#info-theme-${productId}`).value.trim() || null;
+  const profile = document.querySelector(`#info-profile-${productId}`).value.trim() || null;
+  const description = document.querySelector(`#info-description-${productId}`).value.trim() || null;
+  const shipping_info = document.querySelector(`#info-shipping-${productId}`).value.trim() || null;
+  const payment_info = document.querySelector(`#info-payment-${productId}`).value.trim() || null;
+
+  btn.disabled = true;
+  const { error } = await window.KEYCAM_SUPABASE
+    .from('catalog_products')
+    .update({ specs, collection, theme, profile, description, shipping_info, payment_info })
+    .eq('id', productId);
+  btn.disabled = false;
+
+  if(error){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Failed: ' + error.message;
+  }else{
+    statusEl.style.color = '#3bd1a0';
+    statusEl.textContent = 'Saved ✓';
+    setTimeout(() => statusEl.textContent = '', 2000);
+  }
+}
+
+/* =========================
+   IMAGES (catalog_product_images) — expandable per product
+========================= */
+async function toggleImages(productId, forceOpen){
+  const row = document.querySelector(`#image-row-${productId}`);
+  if(!row) return;
+  const isOpen = row.style.display !== 'none';
+
+  if(isOpen && !forceOpen){
+    row.style.display = 'none';
+    openImagePanels.delete(productId);
+    return;
+  }
+
+  row.style.display = 'table-row';
+  openImagePanels.add(productId);
+  await loadImages(productId);
+}
+
+async function loadImages(productId){
+  const panel = document.querySelector(`#image-panel-${productId}`);
+  panel.innerHTML = 'Loading images…';
+
+  const { data, error } = await window.KEYCAM_SUPABASE
+    .from('catalog_product_images')
+    .select('*')
+    .eq('product_id', productId)
+    .order('sort_order');
+
+  if(error){
+    panel.innerHTML = `Failed to load images: ${error.message}`;
+    return;
+  }
+
+  const coverUrl = document.querySelector(`tr[data-id="${productId}"] img`)?.getAttribute('src') || null;
+  panel.innerHTML = imageGridHTML(productId, data || [], coverUrl);
+  wireImageReorder(productId);
+  wireUploadScaleToggle(`addImageScaleToggle-${productId}`);
+  wireAddImageDropzone(productId);
+}
+
+/* =========================
+   EXISTING PRODUCT — "ADD IMAGES" DROPZONE
+   Same drag/drop + paste + reorder-before-upload UX as the New Product
+   form's dropzone, scoped per product since several panels could in
+   theory be open/rendered at once.
+========================= */
+const pendingAddImages = {}; // productId -> File[] staged, not yet uploaded
+
+function syncAddImageInput(productId){
+  const input = document.querySelector(`#addImages-${productId}`);
+  const list = document.querySelector(`#addImageFileList-${productId}`);
+  const status = document.querySelector(`#addImageDropStatus-${productId}`);
+  if(!input || !list || !status) return;
+  const files = pendingAddImages[productId] || [];
+
+  const dt = new DataTransfer();
+  files.forEach(file => dt.items.add(file));
+  input.files = dt.files;
+
+  list.innerHTML = files.map(file =>
+    `<span class="image-file-chip" draggable="true" data-kc-id="${file._kcId}">${escapeAttr(file.name || 'pasted-image')}</span>`
+  ).join('');
+  status.textContent = files.length
+    ? `${files.length} image${files.length === 1 ? '' : 's'} ready — drag a chip to reorder`
+    : 'No images selected';
+  wireAddImageFileReorder(productId);
+}
+
+function wireAddImageFileReorder(productId){
+  const list = document.querySelector(`#addImageFileList-${productId}`);
+  if(!list) return;
+  let dragEl = null;
+
+  list.querySelectorAll('.image-file-chip').forEach(chip => {
+    chip.addEventListener('dragstart', () => {
+      dragEl = chip;
+      chip.classList.add('dragging');
+    });
+    chip.addEventListener('dragover', e => {
+      e.preventDefault();
+      if(!dragEl || dragEl === chip) return;
+      const rect = chip.getBoundingClientRect();
+      const after = (e.clientX - rect.left) > rect.width / 2;
+      list.insertBefore(dragEl, after ? chip.nextSibling : chip);
+    });
+    chip.addEventListener('dragend', () => {
+      chip.classList.remove('dragging');
+      dragEl = null;
+      const order = Array.from(list.querySelectorAll('.image-file-chip')).map(c => c.dataset.kcId);
+      pendingAddImages[productId] = order
+        .map(id => (pendingAddImages[productId] || []).find(f => f._kcId === id))
+        .filter(Boolean);
+      syncAddImageInput(productId);
+    });
+  });
+}
+
+function addAddImageFiles(productId, files){
+  const incoming = assignFileIds(Array.from(files || []).filter(f => f && f.type && f.type.startsWith('image/')));
+  if(!incoming.length) return;
+  pendingAddImages[productId] = [...(pendingAddImages[productId] || []), ...incoming];
+  syncAddImageInput(productId);
+}
+
+function wireAddImageDropzone(productId){
+  pendingAddImages[productId] = [];
+  const dropzone = document.querySelector(`#addImageDropzone-${productId}`);
+  const input = document.querySelector(`#addImages-${productId}`);
+  if(!dropzone || !input) return;
+
+  dropzone.addEventListener('click', e => { if(e.target !== input) input.click(); });
+  dropzone.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); input.click(); }
+  });
+  input.addEventListener('change', () => {
+    pendingAddImages[productId] = assignFileIds(Array.from(input.files || []));
+    syncAddImageInput(productId);
+  });
+  ['dragenter','dragover'].forEach(type => dropzone.addEventListener(type, e => {
+    e.preventDefault(); e.stopPropagation();
+    dropzone.classList.add('dragover');
+  }));
+  ['dragleave','drop'].forEach(type => dropzone.addEventListener(type, e => {
+    e.preventDefault(); e.stopPropagation();
+    dropzone.classList.remove('dragover');
+  }));
+  dropzone.addEventListener('drop', e => addAddImageFiles(productId, e.dataTransfer.files));
+  dropzone.addEventListener('paste', e => {
+    const files = [];
+    for(const item of Array.from(e.clipboardData?.items || [])){
+      if(item.kind === 'file' && item.type.startsWith('image/')){
+        const file = item.getAsFile();
+        if(file) files.push(new File([file], `pasted-image-${Date.now()}-${files.length + 1}.${(file.type.split('/')[1] || 'png')}`, {type:file.type}));
+      }
+    }
+    if(files.length){ e.preventDefault(); addAddImageFiles(productId, files); }
+  });
+}
+
+function imageGridHTML(productId, rows, coverUrl){
+  const thumbs = rows.map(im => `
+    <div class="image-thumb" draggable="true" data-img-id="${im.id}">
+      <div class="image-thumb-frame ${im.url === coverUrl ? 'cover' : ''}">
+        ${im.url === coverUrl ? '<span class="cover-badge">Cover</span>' : ''}
+        <img src="${im.thumb_url || im.url}" alt="" loading="lazy">
+      </div>
+      <div class="image-thumb-actions">
+        <button class="admin-btn secondary" onclick="setAsCover('${productId}', '${escapeAttr(im.url)}', this)">Set as cover</button>
+        <button class="admin-btn danger" onclick="deleteImage('${productId}', '${im.id}', this)">Remove</button>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+    <p class="image-reorder-hint">Drag a thumbnail to reorder the gallery — order is saved automatically. "Remove" only takes an image out of this gallery, the uploaded file itself stays in storage.</p>
+    <div class="image-thumb-grid" id="image-grid-${productId}">${thumbs || '<span style="color:#8a9a9f;font-size:12px;">No images yet.</span>'}</div>
+    <div class="admin-field" style="max-width:420px;margin-bottom:0;">
+      <label>Add images</label>
+      <div class="image-dropzone" id="addImageDropzone-${productId}" tabindex="0" role="button" aria-label="Add product images">
+        <strong>Drop images here, click to browse, or paste images</strong>
+        <span>Multiple images are supported. Drag a file chip below to reorder before uploading.</span>
+        <input type="file" accept="image/*" multiple id="addImages-${productId}">
+        <div class="image-file-list" id="addImageFileList-${productId}"></div>
+        <div class="image-drop-status" id="addImageDropStatus-${productId}">No images selected</div>
+      </div>
+      ${uploadScaleToggleHTML(`addImageScaleToggle-${productId}`)}
+    </div>
+    <div class="admin-btn-row" style="margin-top:8px;">
+      <button class="admin-btn" onclick="addImages('${productId}', this)">Upload</button>
+      <span class="admin-status" id="image-status-${productId}"></span>
+    </div>
+  `;
+}
+
+// Native HTML5 drag/drop reorder for an existing product's image grid.
+// Persists the new order immediately on drop (no separate save step).
+function wireImageReorder(productId){
+  const grid = document.querySelector(`#image-grid-${productId}`);
+  if(!grid) return;
+  let dragEl = null;
+
+  grid.querySelectorAll('.image-thumb').forEach(el => {
+    el.addEventListener('dragstart', () => {
+      dragEl = el;
+      el.classList.add('dragging');
+    });
+    el.addEventListener('dragover', e => {
+      e.preventDefault();
+      if(!dragEl || dragEl === el) return;
+      const rect = el.getBoundingClientRect();
+      const after = (e.clientX - rect.left) > rect.width / 2;
+      grid.insertBefore(dragEl, after ? el.nextSibling : el);
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      dragEl = null;
+      saveImageOrder(productId);
+    });
+  });
+}
+
+async function saveImageOrder(productId){
+  const grid = document.querySelector(`#image-grid-${productId}`);
+  const statusEl = document.querySelector(`#image-status-${productId}`);
+  if(!grid) return;
+  const ids = Array.from(grid.querySelectorAll('.image-thumb')).map(el => el.dataset.imgId);
+
+  if(statusEl){ statusEl.style.color = '#8a9a9f'; statusEl.textContent = 'Saving order…'; }
+  try{
+    const results = await Promise.all(ids.map((id, i) =>
+      window.KEYCAM_SUPABASE.from('catalog_product_images').update({ sort_order: i }).eq('id', id)
+    ));
+    const failed = results.find(r => r.error);
+    if(failed) throw new Error(failed.error.message);
+    if(statusEl){
+      statusEl.style.color = '#3bd1a0';
+      statusEl.textContent = 'Order saved ✓';
+      setTimeout(() => { if(statusEl.textContent === 'Order saved ✓') statusEl.textContent = ''; }, 2000);
+    }
+  }catch(err){
+    if(statusEl){ statusEl.style.color = '#e05a5a'; statusEl.textContent = 'Failed to save order: ' + err.message; }
+  }
+}
+
+async function addImages(productId, btn){
+  const input = document.querySelector(`#addImages-${productId}`);
+  const statusEl = document.querySelector(`#image-status-${productId}`);
+  const files = Array.from(input.files || []);
+  if(!files.length){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Choose at least one file.';
+    return;
+  }
+
+  const category = document.querySelector(`#category-${productId}`)?.value || 'keyboard';
+  const name = document.querySelector(`#name-${productId}`)?.value || 'product';
+  const scale = parseFloat(document.querySelector(`#addImageScaleToggle-${productId}`)?.dataset.scale || '1');
+
+  btn.disabled = true;
+  try{
+    const { data: existing } = await window.KEYCAM_SUPABASE
+      .from('catalog_product_images')
+      .select('sort_order')
+      .eq('product_id', productId)
+      .order('sort_order', { ascending: false })
+      .limit(1);
+    let nextSort = (existing && existing[0] ? existing[0].sort_order : -1) + 1;
+
+    for(const file of files){
+      statusEl.textContent = `Uploading ${file.name}…`;
+      const url = await uploadCatalogImageScaled(file, category, name, scale);
+
+      // Also generate a small thumbnail for the gallery strip (product.html
+      // shows a full-res image per thumb otherwise). Falls back to the full
+      // url if thumbnail generation/upload fails, so a gallery image is
+      // never lost over this.
+      let thumbUrl = url;
+      try{
+        const thumbBlob = await generateThumbnail(file, 300, 0.75);
+        if(thumbBlob){
+          const rand = Math.random().toString(16).slice(2, 8);
+          const thumbPath = `catalog/${category}/thumb-${rand}.webp`;
+          const { error: thumbErr } = await window.KEYCAM_SUPABASE.storage
+            .from('keycam-images')
+            .upload(thumbPath, thumbBlob, { contentType: 'image/webp', upsert: true });
+          if(!thumbErr){
+            thumbUrl = window.KEYCAM_SUPABASE.storage.from('keycam-images').getPublicUrl(thumbPath).data.publicUrl;
+          }
+        }
+      }catch(e){
+        console.error('Gallery thumbnail generation failed, using full image instead:', e);
+      }
+
+      const { error } = await window.KEYCAM_SUPABASE
+        .from('catalog_product_images')
+        .insert({ product_id: productId, url, thumb_url: thumbUrl, sort_order: nextSort });
+      if(error) throw new Error(error.message);
+      nextSort++;
+    }
+    statusEl.style.color = '#3bd1a0';
+    statusEl.textContent = 'Uploaded ✓';
+    input.value = '';
+    loadImages(productId);
+  }catch(err){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Failed: ' + err.message;
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function setAsCover(productId, url, btn){
+  btn.disabled = true;
+  try{
+    let thumbUrl = url;
+    const thumbBlob = await generateThumbnailFromUrl(url);
+    if(thumbBlob){
+      const category = document.querySelector(`#category-${productId}`)?.value || 'keyboard';
+      const rand = Math.random().toString(16).slice(2, 8);
+      const path = `catalog/${category}/thumb-cover-${rand}.webp`;
+      const { error: upErr } = await window.KEYCAM_SUPABASE.storage
+        .from('keycam-images')
+        .upload(path, thumbBlob, { contentType: 'image/webp', upsert: true });
+      if(!upErr){
+        thumbUrl = window.KEYCAM_SUPABASE.storage.from('keycam-images').getPublicUrl(path).data.publicUrl;
+      }
+    }
+    const { error } = await window.KEYCAM_SUPABASE
+      .from('catalog_products')
+      .update({ image: url, thumbnail: thumbUrl })
+      .eq('id', productId);
+    if(error) throw new Error(error.message);
+    loadProducts();
+  }catch(err){
+    alert('Failed to set cover: ' + err.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function deleteImage(productId, imageId, btn){
+  if(!confirm('Remove this image from the gallery? (The uploaded file itself stays in storage.)')) return;
+  btn.disabled = true;
+  const { error } = await window.KEYCAM_SUPABASE.from('catalog_product_images').delete().eq('id', imageId);
+  btn.disabled = false;
+  if(error){ alert('Failed: ' + error.message); return; }
+  loadImages(productId);
+}
+
+/* =========================
+   VARIANTS (catalog_variants) — expandable per product
+========================= */
+async function toggleVariants(productId, forceOpen){
+  const row = document.querySelector(`#variant-row-${productId}`);
+  if(!row) return;
+  const isOpen = row.style.display !== 'none';
+
+  if(isOpen && !forceOpen){
+    row.style.display = 'none';
+    openVariantPanels.delete(productId);
+    return;
+  }
+
+  row.style.display = 'table-row';
+  openVariantPanels.add(productId);
+  await loadVariants(productId);
+}
+
+const variantImagesCache = {}; // productId -> [{url}] from the last loadVariants() call
+
+async function loadVariants(productId){
+  const panel = document.querySelector(`#variant-panel-${productId}`);
+  panel.innerHTML = 'Loading variants…';
+
+  const [{ data, error }, { data: images, error: imgErr }] = await Promise.all([
+    window.KEYCAM_SUPABASE
+      .from('catalog_variants')
+      .select('*')
+      .eq('product_id', productId)
+      .order('group_name')
+      .order('sort_order'),
+    window.KEYCAM_SUPABASE
+      .from('catalog_product_images')
+      .select('*')
+      .eq('product_id', productId)
+      .order('sort_order')
+  ]);
+
+  if(error){
+    panel.innerHTML = `Failed to load variants: ${error.message}`;
+    return;
+  }
+  if(imgErr) console.error('Failed to load images for variant picker:', imgErr);
+
+  variantImagesCache[productId] = images || [];
+  panel.innerHTML = variantTableHTML(productId, data || [], images || []);
+}
+
+function imageOptionsHTML(images, selectedUrl){
+  // kept only for reference; picking is now done via the visual
+  // popover (openImagePicker / pickVariantImage) instead of a <select>.
+}
+
+function variantTableHTML(productId, rows, images){
+  const body = rows.map(v => variantRowHTML(productId, v, images)).join('');
+  const noImages = !images.length;
+  return `
+    <table>
+      <thead>
+        <tr><th scope="col">Group</th><th scope="col">Option</th><th scope="col">Price (blank = base price)</th><th scope="col">Image</th><th scope="col">Stock</th><th scope="col">Sort</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody id="variants-body-${productId}">${body}</tbody>
+    </table>
+    ${noImages ? `<p style="color:#8a9a9f;font-size:11px;margin:0 0 8px;">Upload images for this product (via the Images button) to be able to link one to a variant option.</p>` : ''}
+    <button class="admin-btn secondary" onclick="addBlankVariantRow('${productId}')">+ Add variant</button>
+    <div class="image-picker-popover" id="image-picker-${productId}"></div>
+  `;
+}
+
+function variantImageCellHTML(vid, selectedUrl, selectedThumbUrl){
+  return `
+    <button type="button" class="variant-image-thumb-btn" id="vimage-thumb-${vid}" aria-label="Choose variant image" onclick="openImagePicker('${vid}')">
+      ${selectedUrl
+        ? `<img src="${selectedThumbUrl || selectedUrl}" alt="">`
+        : `<span class="no-image-label">No<br>image</span>`}
+    </button>
+    <input type="hidden" id="vimage-${vid}" value="${selectedUrl ? escapeAttr(selectedUrl) : ''}">
+  `;
+}
+
+function variantStockCellHTML(vid, inStock, stockQty){
+  return `
+    <div class="stock-cell">
+      <button type="button"
+        class="admin-btn ${inStock ? 'secondary' : 'danger'}"
+        id="vstock-btn-${vid}"
+        data-in-stock="${inStock ? '1' : '0'}"
+        onclick="toggleVariantStockField('${vid}')">
+        ${inStock ? 'In Stock' : 'Out of Stock'}
+      </button>
+      <input type="number" step="1" min="0" value="${stockQty ?? ''}" id="vqty-${vid}" aria-label="Stock quantity" placeholder="qty" title="Admin-only count for this specific option">
+    </div>
+  `;
+}
+
+// Flips the button's own pending state (doesn't hit the DB yet — that
+// happens when Save/Create is clicked, same as every other field here).
+function toggleVariantStockField(vid){
+  const btn = document.querySelector(`#vstock-btn-${vid}`);
+  const nowInStock = btn.dataset.inStock !== '1';
+  btn.dataset.inStock = nowInStock ? '1' : '0';
+  btn.textContent = nowInStock ? 'In Stock' : 'Out of Stock';
+  btn.classList.toggle('secondary', nowInStock);
+  btn.classList.toggle('danger', !nowInStock);
+}
+
+function variantRowHTML(productId, v, images){
+  const vid = v.id;
+  const matchedImage = (images || []).find(im => im.url === v.image);
+  return `
+    <tr data-vid="${vid}" data-product-id="${productId}">
+      <td><select id="vgroup-${vid}" aria-label="Variant group">${variantGroupOptionsHTML(v.group_name)}</select></td>
+      <td><input type="text" value="${escapeAttr(v.option_label)}" id="voption-${vid}" aria-label="Variant option" placeholder="Black / 35pcs / Naruto"></td>
+      <td><input type="number" step="0.01" min="0" value="${v.price ?? ''}" id="vprice-${vid}" aria-label="Variant price" placeholder="inherits base price"></td>
+      <td>${variantImageCellHTML(vid, v.image, matchedImage?.thumb_url)}</td>
+      <td>${variantStockCellHTML(vid, v.in_stock !== false, v.stock_qty)}</td>
+      <td><input type="number" value="${v.sort_order ?? 0}" id="vsort-${vid}" aria-label="Sort order" style="width:60px;"></td>
+      <td>
+        <div class="admin-btn-row">
+          <button class="admin-btn" onclick="saveVariant('${productId}', '${vid}', this)">Save</button>
+          <button class="admin-btn danger" onclick="deleteVariant('${productId}', '${vid}', this)">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+// Opens the shared picker popover for this product, right under the
+// variant table, and remembers which row's hidden input to fill in.
+function openImagePicker(vid){
+  const row = document.querySelector(`tr[data-vid="${vid}"]`);
+  const productId = row.dataset.productId;
+  const popover = document.querySelector(`#image-picker-${productId}`);
+  const images = variantImagesCache[productId] || [];
+  const currentUrl = document.querySelector(`#vimage-${vid}`).value;
+
+  if(!images.length){
+    popover.innerHTML = `<span style="color:#8a9a9f;font-size:11px;">No images uploaded for this product yet — use the Images button first.</span>`;
+    popover.classList.add('open');
+    popover.dataset.activeVid = vid;
+    return;
+  }
+
+  const noneOption = `
+    <div class="picker-option" onclick="pickVariantImage('${vid}', '')">
+      <div class="picker-option-frame ${!currentUrl ? 'selected' : ''}"><span style="font-size:9px;color:#8a9a9f;">None</span></div>
+    </div>
+  `;
+  const imgOptions = images.map(im => `
+    <div class="picker-option" onclick="pickVariantImage('${vid}', '${escapeAttr(im.url)}', '${escapeAttr(im.thumb_url || im.url)}')">
+      <div class="picker-option-frame ${im.url === currentUrl ? 'selected' : ''}"><img src="${im.thumb_url || im.url}" alt=""></div>
+    </div>
+  `).join('');
+
+  popover.innerHTML = noneOption + imgOptions;
+  popover.classList.add('open');
+  popover.dataset.activeVid = vid;
+
+  // If they click elsewhere, close it.
+  setTimeout(() => {
+    document.addEventListener('click', closeImagePickerOnOutsideClick, { once: true, capture: true });
+  }, 0);
+}
+
+function closeImagePickerOnOutsideClick(e){
+  if(e.target.closest('.image-picker-popover') || e.target.closest('.variant-image-thumb-btn')) return;
+  document.querySelectorAll('.image-picker-popover.open').forEach(p => p.classList.remove('open'));
+}
+
+function pickVariantImage(vid, url, thumbUrl){
+  document.querySelector(`#vimage-${vid}`).value = url;
+  const thumbBtn = document.querySelector(`#vimage-thumb-${vid}`);
+  thumbBtn.innerHTML = url ? `<img src="${thumbUrl || url}" alt="">` : `<span class="no-image-label">No<br>image</span>`;
+  document.querySelectorAll('.image-picker-popover.open').forEach(p => p.classList.remove('open'));
+}
+
+function addBlankVariantRow(productId){
+  const tmpId = `new-${Date.now()}`;
+  const body = document.querySelector(`#variants-body-${productId}`);
+
+  // Auto-fill the group name from the last row in the table, so adding
+  // several options for the same group (e.g. more Colors) doesn't
+  // require retyping "Color" every time.
+  const groupInputs = body.querySelectorAll('select[id^="vgroup-"]');
+  const lastGroupInput = groupInputs[groupInputs.length - 1];
+  const inheritedGroup = lastGroupInput ? lastGroupInput.value.trim() : '';
+
+  body.insertAdjacentHTML('beforeend', `
+    <tr data-vid="${tmpId}" data-product-id="${productId}">
+      <td><select id="vgroup-${tmpId}">${variantGroupOptionsHTML(inheritedGroup)}</select></td>
+      <td><input type="text" id="voption-${tmpId}" placeholder="Black / 35pcs / Naruto"></td>
+      <td><input type="number" step="0.01" min="0" id="vprice-${tmpId}" placeholder="inherits base price"></td>
+      <td>${variantImageCellHTML(tmpId, null)}</td>
+      <td>${variantStockCellHTML(tmpId, true, null)}</td>
+      <td><input type="number" value="0" id="vsort-${tmpId}" style="width:60px;"></td>
+      <td>
+        <div class="admin-btn-row">
+          <button class="admin-btn" onclick="saveVariant('${productId}', '${tmpId}', this)">Create</button>
+          <button class="admin-btn danger" onclick="document.querySelector('tr[data-vid=\\'${tmpId}\\']').remove()">Cancel</button>
+        </div>
+      </td>
+    </tr>
+  `);
+  document.querySelector(`#voption-${tmpId}`).focus();
+}
+
+async function saveVariant(productId, vid, btn){
+  const group_name = document.querySelector(`#vgroup-${vid}`).value.trim();
+  const option_label = document.querySelector(`#voption-${vid}`).value.trim();
+  const priceRaw = document.querySelector(`#vprice-${vid}`).value;
+  const price = priceRaw === '' ? null : parseFloat(priceRaw);
+  const image = document.querySelector(`#vimage-${vid}`).value || null;
+  const in_stock = document.querySelector(`#vstock-btn-${vid}`).dataset.inStock === '1';
+  const qtyRaw = document.querySelector(`#vqty-${vid}`).value;
+  const stock_qty = qtyRaw === '' ? null : Math.max(0, parseInt(qtyRaw, 10) || 0);
+  const sort_order = parseInt(document.querySelector(`#vsort-${vid}`).value, 10) || 0;
+
+  if(!group_name || !option_label){
+    alert('Group and Option are both required.');
+    return;
+  }
+
+  btn.disabled = true;
+  const isNew = vid.startsWith('new-');
+  const { error } = isNew
+    ? await window.KEYCAM_SUPABASE.from('catalog_variants').insert({ product_id: productId, group_name, option_label, price, image, in_stock, stock_qty, sort_order })
+    : await window.KEYCAM_SUPABASE.from('catalog_variants').update({ group_name, option_label, price, image, in_stock, stock_qty, sort_order }).eq('id', vid);
+
+  btn.disabled = false;
+  if(error){
+    alert('Failed: ' + error.message);
+    return;
+  }
+  loadVariants(productId);
+}
+
+async function deleteVariant(productId, vid, btn){
+  if(vid.startsWith('new-')){
+    document.querySelector(`tr[data-vid="${vid}"]`)?.remove();
+    return;
+  }
+  if(!confirm('Delete this variant option?')) return;
+  btn.disabled = true;
+  const { error } = await window.KEYCAM_SUPABASE.from('catalog_variants').delete().eq('id', vid);
+  btn.disabled = false;
+  if(error){ alert('Failed: ' + error.message); return; }
+  document.querySelector(`tr[data-vid="${vid}"]`)?.remove();
+}
+
+/* =========================
+   BUILT FROM (catalog_product_components) — expandable per product
+   Lets a "customized" keyboard link to the barebone/switch/keycap
+   products it's actually built from, so the storefront product page
+   can show clickable "Built From" cards pointing at each part.
+========================= */
+let productPickerListPromise = null; // lazy-loaded, shared across all panels
+
+// Lightweight {id, name, category, subtype} list of every non-archived
+// product, used to populate the "link to product" dropdown. Loaded once
+// and reused — call refreshProductPickerList() after creating a brand
+// new product if it needs to be linkable right away.
+function loadProductPickerList(){
+  if(!productPickerListPromise) productPickerListPromise = fetchProductPickerList();
+  return productPickerListPromise;
+}
+function refreshProductPickerList(){
+  productPickerListPromise = fetchProductPickerList();
+  return productPickerListPromise;
+}
+async function fetchProductPickerList(){
+  const { data, error } = await window.KEYCAM_SUPABASE
+    .from('catalog_products')
+    .select('id, name, category, subtype')
+    .eq('archived', false)
+    .order('category')
+    .order('name');
+  if(error){ console.error('Failed to load product picker list:', error); return []; }
+  return data || [];
+}
+
+async function toggleComponents(productId, forceOpen){
+  const row = document.querySelector(`#component-row-${productId}`);
+  if(!row) return;
+  const isOpen = row.style.display !== 'none';
+
+  if(isOpen && !forceOpen){
+    row.style.display = 'none';
+    openComponentPanels.delete(productId);
+    return;
+  }
+
+  row.style.display = 'table-row';
+  openComponentPanels.add(productId);
+  await loadComponents(productId);
+}
+
+async function loadComponents(productId){
+  const panel = document.querySelector(`#component-panel-${productId}`);
+  panel.innerHTML = 'Loading…';
+
+  const [{ data, error }, pickerList] = await Promise.all([
+    window.KEYCAM_SUPABASE
+      .from('catalog_product_components')
+      .select('*')
+      .eq('product_id', productId)
+      .order('sort_order'),
+    loadProductPickerList()
+  ]);
+
+  if(error){
+    panel.innerHTML = `Failed to load: ${error.message}. (Run tools/catalog_product_components.sql in Supabase first if this table doesn't exist yet.)`;
+    return;
+  }
+
+  panel.innerHTML = componentTableHTML(productId, data || [], pickerList);
+}
+
+function productPickerOptionsHTML(pickerList, productId, selectedId, filterText = ''){
+  const choices = pickerList.filter(p => p.id !== productId);
+  const q = (filterText || '').trim().toLowerCase();
+  const filtered = q ? choices.filter(p =>
+    `${p.name} ${p.subtype || ''} ${p.category || ''}`.toLowerCase().includes(q)
+  ) : choices;
+  return `<option value="">— choose a product —</option>` + filtered.map(p =>
+    `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${escapeAttr(p.name)} (${p.subtype || p.category})</option>`
+  ).join('');
+}
+
+const COMPONENT_ROLES = ['barebone', 'switch', 'keycap', 'kit'];
+
+function roleOptionsHTML(selected){
+  return `<option value="">— choose role —</option>` +
+    COMPONENT_ROLES.map(r => `<option value="${r}" ${r === selected ? 'selected' : ''}>${r === 'kit' ? 'Kit' : r.charAt(0).toUpperCase()+r.slice(1)}</option>`).join('') +
+    `<option value="__new__">+ Add new role…</option>`;
+}
+
+function componentTableHTML(productId, rows, pickerList){
+  const body = rows.map(c => componentRowHTML(productId, c, pickerList)).join('');
+  return `
+    <p style="color:#8a9a9f;font-size:11px;margin:0 0 8px;">Choose the product and its role. Roles are now selected from a dropdown; use “Add new role…” if you need another one.</p>
+    <table>
+      <thead>
+        <tr><th scope="col">Component product</th><th scope="col">Role</th><th scope="col">Sort</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody id="components-body-${productId}">${body}</tbody>
+    </table>
+    <button class="admin-btn secondary" onclick="addBlankComponentRow('${productId}')">+ Add component link</button>
+  `;
+}
+
+function componentRowHTML(productId, c, pickerList){
+  const cid = c.id;
+  const selectedRole = (c.role_label || '').toLowerCase();
+  return `
+    <tr data-cid="${cid}" data-product-id="${productId}">
+      <td>
+        <div class="component-product-picker">
+          <input class="component-product-search" id="csearch-${cid}" type="text" placeholder="Search product…" aria-label="Search component product" oninput="filterComponentPicker('${productId}','${cid}')">
+          <select id="ccomponent-${cid}" aria-label="Component product">${productPickerOptionsHTML(pickerList, productId, c.component_product_id)}</select>
+        </div>
+      </td>
+      <td><select class="component-role-select" id="crole-${cid}" aria-label="Component role" onchange="handleRoleChange('${cid}')">${roleOptionsHTML(selectedRole)}</select></td>
+      <td><input type="number" value="${c.sort_order ?? 0}" id="csort-${cid}" aria-label="Sort order" style="width:60px;"></td>
+      <td>
+        <div class="admin-btn-row">
+          <button class="admin-btn" onclick="saveComponent('${productId}', '${cid}', this)">Save</button>
+          <button class="admin-btn danger" onclick="deleteComponent('${productId}', '${cid}', this)">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function filterComponentPicker(productId, cid){
+  const row = document.querySelector(`tr[data-cid="${cid}"]`);
+  if(!row) return;
+  const search = document.querySelector(`#csearch-${cid}`)?.value || '';
+  const select = document.querySelector(`#ccomponent-${cid}`);
+  const selected = select.value;
+  loadProductPickerList().then(list => {
+    select.innerHTML = productPickerOptionsHTML(list, productId, selected, search);
+    if(selected && !Array.from(select.options).some(o => o.value === selected)){
+      select.insertAdjacentHTML('beforeend', productPickerOptionsHTML(list.filter(p => p.id === selected), productId, selected, ''));
+      select.value = selected;
+    }
+  });
+}
+
+function handleRoleChange(cid){
+  const sel = document.querySelector(`#crole-${cid}`);
+  if(!sel || sel.value !== '__new__') return;
+  const value = prompt('Enter the new role name:');
+  if(!value || !value.trim()){
+    sel.value = '';
+    return;
+  }
+  const role = value.trim();
+  // Keep the new role available for the current page/session and select it.
+  if(!COMPONENT_ROLES.includes(role.toLowerCase())) COMPONENT_ROLES.push(role.toLowerCase());
+  const normalized = role.toLowerCase();
+  sel.innerHTML = roleOptionsHTML(normalized);
+  sel.value = normalized;
+}
+
+function addBlankComponentRow(productId){
+  const tmpId = `new-${Date.now()}`;
+  const body = document.querySelector(`#components-body-${productId}`);
+
+  loadProductPickerList().then(list => {
+    body.insertAdjacentHTML('beforeend', `
+      <tr data-cid="${tmpId}" data-product-id="${productId}">
+        <td>
+          <div class="component-product-picker">
+            <input class="component-product-search" id="csearch-${tmpId}" type="text" placeholder="Search product…" oninput="filterComponentPicker('${productId}','${tmpId}')">
+            <select id="ccomponent-${tmpId}">${productPickerOptionsHTML(list, productId, null)}</select>
+          </div>
+        </td>
+        <td><select class="component-role-select" id="crole-${tmpId}" onchange="handleRoleChange('${tmpId}')">${roleOptionsHTML('')}</select></td>
+        <td><input type="number" value="0" id="csort-${tmpId}" style="width:60px;"></td>
+        <td>
+          <div class="admin-btn-row">
+            <button class="admin-btn" onclick="saveComponent('${productId}', '${tmpId}', this)">Create</button>
+            <button class="admin-btn danger" onclick="document.querySelector('tr[data-cid=\\'${tmpId}\\']').remove()">Cancel</button>
+          </div>
+        </td>
+      </tr>
+    `);
+  });
+}
+
+async function saveComponent(productId, cid, btn){
+  const component_product_id = document.querySelector(`#ccomponent-${cid}`).value;
+  const roleRaw = document.querySelector(`#crole-${cid}`).value.trim();
+  const role_label = roleRaw === '__new__' ? null : (roleRaw || null);
+  const sort_order = parseInt(document.querySelector(`#csort-${cid}`).value, 10) || 0;
+
+  if(!component_product_id){
+    alert('Choose which product this links to.');
+    return;
+  }
+
+  btn.disabled = true;
+  const isNew = cid.startsWith('new-');
+  const { error } = isNew
+    ? await window.KEYCAM_SUPABASE.from('catalog_product_components').insert({ product_id: productId, component_product_id, role_label, sort_order })
+    : await window.KEYCAM_SUPABASE.from('catalog_product_components').update({ component_product_id, role_label, sort_order }).eq('id', cid);
+
+  btn.disabled = false;
+  if(error){
+    alert('Failed: ' + error.message);
+    return;
+  }
+  loadComponents(productId);
+}
+
+async function deleteComponent(productId, cid, btn){
+  if(cid.startsWith('new-')){
+    document.querySelector(`tr[data-cid="${cid}"]`)?.remove();
+    return;
+  }
+  if(!confirm('Remove this component link?')) return;
+  btn.disabled = true;
+  const { error } = await window.KEYCAM_SUPABASE.from('catalog_product_components').delete().eq('id', cid);
+  btn.disabled = false;
+  if(error){ alert('Failed: ' + error.message); return; }
+  document.querySelector(`tr[data-cid="${cid}"]`)?.remove();
+}
+
+/* =========================
+   ADD PRODUCT — VARIANTS BUILDER
+   Same shape/UX as the per-product Variants panel, but purely local:
+   nothing hits the DB until Create Product runs, since there's no
+   product_id yet. Variant images are picked from the files sitting in
+   the dropzone above (previewed via local object URLs) and stored as a
+   FILE INDEX, not a URL — the real Supabase URL only exists after
+   upload, and gets swapped in at Create time.
+========================= */
+function addNewVariantRow(){
+  const tmpId = `newv-${Date.now()}-${Math.random().toString(16).slice(2,6)}`;
+  const body = document.querySelector('#newVariantsBody');
+
+  const groupInputs = body.querySelectorAll('select[id^="newvgroup-"]');
+  const lastGroupInput = groupInputs[groupInputs.length - 1];
+  const inheritedGroup = lastGroupInput ? lastGroupInput.value.trim() : '';
+
+  body.insertAdjacentHTML('beforeend', `
+    <tr data-vid="${tmpId}">
+      <td><select id="newvgroup-${tmpId}" aria-label="Variant group">${variantGroupOptionsHTML(inheritedGroup)}</select></td>
+      <td><input type="text" id="newvoption-${tmpId}" aria-label="Variant option" placeholder="Black / 35pcs / Naruto"></td>
+      <td><input type="number" step="0.01" min="0" id="newvprice-${tmpId}" aria-label="Variant price" placeholder="inherits base price"></td>
+      <td>
+        <button type="button" class="variant-image-thumb-btn" id="newvimage-thumb-${tmpId}" aria-label="Choose variant image" onclick="openNewVariantImagePicker('${tmpId}')">
+          <span class="no-image-label">No<br>image</span>
+        </button>
+        <input type="hidden" id="newvimage-${tmpId}" value="">
+      </td>
+      <td>
+        <div class="stock-cell">
+          <button type="button" class="admin-btn secondary" id="newvstock-btn-${tmpId}" data-in-stock="1" onclick="toggleNewVariantStock('${tmpId}')">In Stock</button>
+          <input type="number" step="1" min="0" id="newvqty-${tmpId}" aria-label="Stock quantity" placeholder="qty" title="Admin-only count for this specific option">
+        </div>
+      </td>
+      <td><input type="number" value="0" id="newvsort-${tmpId}" aria-label="Sort order" style="width:60px;"></td>
+      <td><button class="admin-btn danger" type="button" onclick="document.querySelector('tr[data-vid=\\'${tmpId}\\']').remove()">Remove</button></td>
+    </tr>
+  `);
+  document.querySelector(`#newvoption-${tmpId}`).focus();
+}
+
+function toggleNewVariantStock(vid){
+  const btn = document.querySelector(`#newvstock-btn-${vid}`);
+  const nowInStock = btn.dataset.inStock !== '1';
+  btn.dataset.inStock = nowInStock ? '1' : '0';
+  btn.textContent = nowInStock ? 'In Stock' : 'Out of Stock';
+  btn.classList.toggle('secondary', nowInStock);
+  btn.classList.toggle('danger', !nowInStock);
+}
+
+function openNewVariantImagePicker(vid){
+  const popover = document.querySelector('#new-variant-image-picker');
+  if(!newProductImageFiles.length){
+    popover.innerHTML = `<span style="color:#8a9a9f;font-size:11px;">Add images above first.</span>`;
+    popover.classList.add('open');
+    return;
+  }
+  const currentId = document.querySelector(`#newvimage-${vid}`).value;
+  const noneOption = `
+    <div class="picker-option" onclick="pickNewVariantImage('${vid}', '')">
+      <div class="picker-option-frame ${currentId==='' ? 'selected' : ''}"><span style="font-size:9px;color:#8a9a9f;">None</span></div>
+    </div>
+  `;
+  const opts = newProductImageFiles.map(f => `
+    <div class="picker-option" onclick="pickNewVariantImage('${vid}', '${f._kcId}')">
+      <div class="picker-option-frame ${f._kcId===currentId ? 'selected' : ''}"><img src="${URL.createObjectURL(f)}" alt=""></div>
+    </div>
+  `).join('');
+  popover.innerHTML = noneOption + opts;
+  popover.classList.add('open');
+  setTimeout(() => {
+    document.addEventListener('click', closeNewVariantImagePickerOnOutsideClick, { once: true, capture: true });
+  }, 0);
+}
+function closeNewVariantImagePickerOnOutsideClick(e){
+  if(e.target.closest('#new-variant-image-picker') || e.target.closest('.variant-image-thumb-btn')) return;
+  document.querySelector('#new-variant-image-picker')?.classList.remove('open');
+}
+function pickNewVariantImage(vid, fileId){
+  document.querySelector(`#newvimage-${vid}`).value = fileId;
+  const thumbBtn = document.querySelector(`#newvimage-thumb-${vid}`);
+  const f = fileId === '' ? null : newProductImageFiles.find(x => x._kcId === fileId);
+  thumbBtn.innerHTML = f ? `<img src="${URL.createObjectURL(f)}" alt="">` : `<span class="no-image-label">No<br>image</span>`;
+  document.querySelector('#new-variant-image-picker')?.classList.remove('open');
+}
+
+// Reads every variant row currently in the table. Rows missing Group or
+// Option are silently skipped (treated as never filled in) rather than
+// blocking product creation.
+function collectNewVariantRows(){
+  const body = document.querySelector('#newVariantsBody');
+  return Array.from(body.querySelectorAll('tr')).map(tr => {
+    const vid = tr.dataset.vid;
+    const group_name = document.querySelector(`#newvgroup-${vid}`).value.trim();
+    const option_label = document.querySelector(`#newvoption-${vid}`).value.trim();
+    const priceRaw = document.querySelector(`#newvprice-${vid}`).value;
+    const price = priceRaw === '' ? null : parseFloat(priceRaw);
+    const imageFileId = document.querySelector(`#newvimage-${vid}`).value || null;
+    const in_stock = document.querySelector(`#newvstock-btn-${vid}`).dataset.inStock === '1';
+    const qtyRaw = document.querySelector(`#newvqty-${vid}`).value;
+    const stock_qty = qtyRaw === '' ? null : Math.max(0, parseInt(qtyRaw, 10) || 0);
+    const sort_order = parseInt(document.querySelector(`#newvsort-${vid}`).value, 10) || 0;
+    return { group_name, option_label, price, imageFileId, in_stock, stock_qty, sort_order };
+  }).filter(v => v.group_name && v.option_label);
+}
+
+/* =========================
+   ADD PRODUCT — BUILT FROM BUILDER
+   Same idea: local rows, nothing hits the DB until Create Product runs.
+   Links to EXISTING products only, so this can safely reuse the same
+   product picker list as the per-product Built From panel.
+========================= */
+function addNewComponentRow(){
+  const tmpId = `newc-${Date.now()}-${Math.random().toString(16).slice(2,6)}`;
+  const body = document.querySelector('#newComponentsBody');
+
+  return loadProductPickerList().then(list => {
+    body.insertAdjacentHTML('beforeend', `
+      <tr data-cid="${tmpId}">
+        <td>
+          <div class="component-product-picker">
+            <input class="component-product-search" id="newcsearch-${tmpId}" type="text" placeholder="Search product…" aria-label="Search component product" oninput="filterNewComponentPicker('${tmpId}')">
+            <select id="newccomponent-${tmpId}" aria-label="Component product">${productPickerOptionsHTML(list, null, null)}</select>
+          </div>
+        </td>
+        <td><select class="component-role-select" id="newcrole-${tmpId}" aria-label="Component role" onchange="handleNewRoleChange('${tmpId}')">${roleOptionsHTML('')}</select></td>
+        <td><input type="number" value="0" id="newcsort-${tmpId}" aria-label="Sort order" style="width:60px;"></td>
+        <td><button class="admin-btn danger" type="button" onclick="document.querySelector('tr[data-cid=\\'${tmpId}\\']').remove()">Remove</button></td>
+      </tr>
+    `);
+  });
+}
+
+function filterNewComponentPicker(cid){
+  const search = document.querySelector(`#newcsearch-${cid}`)?.value || '';
+  const select = document.querySelector(`#newccomponent-${cid}`);
+  const selected = select.value;
+  loadProductPickerList().then(list => {
+    select.innerHTML = productPickerOptionsHTML(list, null, selected, search);
+    if(selected && !Array.from(select.options).some(o => o.value === selected)){
+      select.insertAdjacentHTML('beforeend', productPickerOptionsHTML(list.filter(p => p.id === selected), null, selected, ''));
+      select.value = selected;
+    }
+  });
+}
+
+function handleNewRoleChange(cid){
+  const sel = document.querySelector(`#newcrole-${cid}`);
+  if(!sel || sel.value !== '__new__') return;
+  const value = prompt('Enter the new role name:');
+  if(!value || !value.trim()){ sel.value = ''; return; }
+  const role = value.trim().toLowerCase();
+  if(!COMPONENT_ROLES.includes(role)) COMPONENT_ROLES.push(role);
+  sel.innerHTML = roleOptionsHTML(role);
+  sel.value = role;
+}
+
+// Reads every component row currently in the table. Rows with no product
+// chosen yet are silently skipped rather than blocking product creation.
+function collectNewComponentRows(){
+  const body = document.querySelector('#newComponentsBody');
+  return Array.from(body.querySelectorAll('tr')).map(tr => {
+    const cid = tr.dataset.cid;
+    const component_product_id = document.querySelector(`#newccomponent-${cid}`).value;
+    const roleRaw = document.querySelector(`#newcrole-${cid}`).value.trim();
+    const role_label = roleRaw === '__new__' ? null : (roleRaw || null);
+    const sort_order = parseInt(document.querySelector(`#newcsort-${cid}`).value, 10) || 0;
+    return { component_product_id, role_label, sort_order };
+  }).filter(c => c.component_product_id);
+}
+
+/* =========================
+   ADD PRODUCT IMAGE INPUT
+   Supports file picker, drag/drop, multi-image clipboard paste, and
+   drag-to-reorder of the chip list (order here becomes each image's
+   sort_order once uploaded).
+========================= */
+let newProductImageFiles = [];
+let newImageIdCounter = 0;
+
+// Every file gets a small stable id the moment it's added, independent
+// of its position in the array — so reordering later (drag-to-sort)
+// never invalidates a variant's already-picked image link.
+function assignFileIds(files){
+  files.forEach(f => { if(!f._kcId) f._kcId = `f${Date.now()}-${newImageIdCounter++}`; });
+  return files;
+}
+
+function syncNewImageInput(){
+  const input = document.querySelector('#newImage');
+  const list = document.querySelector('#newImageFileList');
+  const status = document.querySelector('#newImageDropStatus');
+  if(!input || !list || !status) return;
+
+  const dt = new DataTransfer();
+  newProductImageFiles.forEach(file => dt.items.add(file));
+  input.files = dt.files;
+
+  list.innerHTML = newProductImageFiles.map(file =>
+    `<span class="image-file-chip" draggable="true" data-kc-id="${file._kcId}">${escapeAttr(file.name || 'pasted-image')}</span>`
+  ).join('');
+  status.textContent = newProductImageFiles.length
+    ? `${newProductImageFiles.length} image${newProductImageFiles.length === 1 ? '' : 's'} ready — drag a chip to reorder`
+    : 'No images selected';
+  wireNewImageFileReorder();
+}
+
+// Native HTML5 drag/drop reorder of the pending file chips. Commits the
+// new order into newProductImageFiles on drop, then re-syncs (which also
+// rebuilds the underlying FileList so upload order matches what's shown).
+function wireNewImageFileReorder(){
+  const list = document.querySelector('#newImageFileList');
+  if(!list) return;
+  let dragEl = null;
+
+  list.querySelectorAll('.image-file-chip').forEach(chip => {
+    chip.addEventListener('dragstart', () => {
+      dragEl = chip;
+      chip.classList.add('dragging');
+    });
+    chip.addEventListener('dragover', e => {
+      e.preventDefault();
+      if(!dragEl || dragEl === chip) return;
+      const rect = chip.getBoundingClientRect();
+      const after = (e.clientX - rect.left) > rect.width / 2;
+      list.insertBefore(dragEl, after ? chip.nextSibling : chip);
+    });
+    chip.addEventListener('dragend', () => {
+      chip.classList.remove('dragging');
+      dragEl = null;
+      const order = Array.from(list.querySelectorAll('.image-file-chip')).map(c => c.dataset.kcId);
+      newProductImageFiles = order
+        .map(id => newProductImageFiles.find(f => f._kcId === id))
+        .filter(Boolean);
+      syncNewImageInput();
+    });
+  });
+}
+
+function addNewProductImageFiles(files){
+  const incoming = assignFileIds(Array.from(files || []).filter(f => f && f.type && f.type.startsWith('image/')));
+  if(!incoming.length) return;
+  newProductImageFiles.push(...incoming);
+  syncNewImageInput();
+}
+
+// Render + wire the "Full size / Reduce 70% / Reduce 50%" toggle for this form.
+const newImageScaleWrap = document.querySelector('#newImageScaleWrap');
+if(newImageScaleWrap){
+  newImageScaleWrap.innerHTML = uploadScaleToggleHTML('newImageScaleToggle');
+  wireUploadScaleToggle('newImageScaleToggle');
+}
+
+const newImageDropzone = document.querySelector('#newImageDropzone');
+const newImageInput = document.querySelector('#newImage');
+if(newImageDropzone && newImageInput){
+  newImageDropzone.addEventListener('click', e => {
+    if(e.target !== newImageInput) newImageInput.click();
+  });
+  newImageDropzone.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      newImageInput.click();
+    }
+  });
+  newImageInput.addEventListener('change', () => {
+    newProductImageFiles = assignFileIds(Array.from(newImageInput.files || []));
+    syncNewImageInput();
+  });
+  ['dragenter','dragover'].forEach(type => newImageDropzone.addEventListener(type, e => {
+    e.preventDefault(); e.stopPropagation();
+    newImageDropzone.classList.add('dragover');
+  }));
+  ['dragleave','drop'].forEach(type => newImageDropzone.addEventListener(type, e => {
+    e.preventDefault(); e.stopPropagation();
+    newImageDropzone.classList.remove('dragover');
+  }));
+  newImageDropzone.addEventListener('drop', e => {
+    addNewProductImageFiles(e.dataTransfer.files);
+  });
+  newImageDropzone.addEventListener('paste', e => {
+    const files = [];
+    for(const item of Array.from(e.clipboardData?.items || [])){
+      if(item.kind === 'file' && item.type.startsWith('image/')){
+        const file = item.getAsFile();
+        if(file) files.push(new File([file], `pasted-image-${Date.now()}-${files.length + 1}.${(file.type.split('/')[1] || 'png')}`, {type:file.type}));
+      }
+    }
+    if(files.length){
+      e.preventDefault();
+      addNewProductImageFiles(files);
+    }
+  });
+}
+
+/* =========================
+   ADD PRODUCT
+========================= */
+document.querySelector('#createProductBtn').addEventListener('click', async () => {
+  const statusEl = document.querySelector('#createProductStatus');
+  const btn = document.querySelector('#createProductBtn');
+
+  const category = document.querySelector('#newCategory').value;
+  const subtypeEl = document.querySelector('#newSubtype');
+  const subtype = (SUBTYPES[category] || []).length ? subtypeEl.value : null;
+  const name = document.querySelector('#newName').value.trim();
+  const priceRaw = document.querySelector('#newBasePrice').value;
+  const base_price = priceRaw === '' ? null : parseFloat(priceRaw);
+  const discountRaw = document.querySelector('#newDiscountPercent').value;
+  const discount_percent = discountRaw === '' ? null : Math.max(0, Math.min(100, parseFloat(discountRaw)));
+  const stockRaw = document.querySelector('#newStockQty').value;
+  const stock_qty = stockRaw === '' ? null : Math.max(0, parseInt(stockRaw, 10) || 0);
+  const collection = document.querySelector('#newCollection').value.trim() || null;
+  const theme = document.querySelector('#newTheme')?.value.trim() || null;
+  const profile = document.querySelector('#newProfile')?.value.trim() || null;
+  const specs = document.querySelector('#newSpecs').value.trim() || null;
+  const description = document.querySelector('#newDescription').value.trim() || null;
+  const shipping_info = document.querySelector('#newShippingInfo').value.trim() || null;
+  const payment_info = document.querySelector('#newPaymentInfo').value.trim() || null;
+  const files = newProductImageFiles.slice();
+  const uploadScale = parseFloat(document.querySelector('#newImageScaleToggle')?.dataset.scale || '1');
+
+  if(!name){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Name is required.';
+    return;
+  }
+
+  btn.disabled = true;
+  statusEl.style.color = '#8a9a9f';
+  statusEl.textContent = 'Creating…';
+
+  try{
+    let image = null, thumbnail = null;
+    const galleryEntries = []; // {url, thumbUrl}
+    const fileIdToEntry = {}; // file._kcId -> the matching galleryEntries item, for variant image linking
+
+    // Small helper: upload a file (at the chosen upload-size scale),
+    // generate+upload a matching thumbnail, fall back to the full url if
+    // thumbnail generation fails.
+    async function uploadWithThumb(file){
+      const url = await uploadCatalogImageScaled(file, category, name, uploadScale);
+      let thumbUrl = url;
+      try{
+        const blob = await generateThumbnail(file, 300, 0.75);
+        if(blob){
+          const rand = Math.random().toString(16).slice(2, 8);
+          const path = `catalog/${category}/thumb-${rand}.webp`;
+          const { error: tErr } = await window.KEYCAM_SUPABASE.storage
+            .from('keycam-images')
+            .upload(path, blob, { contentType: 'image/webp', upsert: true });
+          if(!tErr) thumbUrl = window.KEYCAM_SUPABASE.storage.from('keycam-images').getPublicUrl(path).data.publicUrl;
+        }
+      }catch(e){
+        console.error('Gallery thumbnail generation failed, using full image instead:', e);
+      }
+      return { url, thumbUrl };
+    }
+
+    if(files.length){
+      // First file also becomes the cover / listing thumbnail.
+      statusEl.textContent = `Uploading image 1 of ${files.length}…`;
+      const firstFile = files[0];
+      const thumbBlob = await generateThumbnail(firstFile);
+      const rand = Math.random().toString(16).slice(2, 8);
+      const thumbPath = `catalog/${category}/thumb-${slugifyPath(name)}-${rand}.webp`;
+
+      image = await uploadCatalogImageScaled(firstFile, category, name, uploadScale);
+      const { error: thumbErr } = await window.KEYCAM_SUPABASE.storage
+        .from('keycam-images')
+        .upload(thumbPath, thumbBlob, { contentType: 'image/webp', upsert: true });
+      if(thumbErr) throw new Error('Thumbnail upload failed: ' + thumbErr.message);
+      thumbnail = window.KEYCAM_SUPABASE.storage.from('keycam-images').getPublicUrl(thumbPath).data.publicUrl;
+      // First gallery entry reuses the cover thumbnail we just made — no need to generate it twice.
+      galleryEntries.push({ url: image, thumbUrl: thumbnail });
+      fileIdToEntry[firstFile._kcId] = galleryEntries[0];
+
+      for(let i = 1; i < files.length; i++){
+        statusEl.textContent = `Uploading image ${i + 1} of ${files.length}…`;
+        const entry = await uploadWithThumb(files[i]);
+        galleryEntries.push(entry);
+        fileIdToEntry[files[i]._kcId] = entry;
+      }
+    }
+
+    statusEl.textContent = 'Saving product…';
+    const { data: inserted, error: dbErr } = await window.KEYCAM_SUPABASE.from('catalog_products').insert({
+      category, subtype, name, base_price, discount_percent, stock_qty, collection, theme, profile, specs, description, shipping_info, payment_info, image, thumbnail
+    }).select().single();
+    if(dbErr) throw new Error(dbErr.message);
+
+    if(galleryEntries.length){
+      const rows = galleryEntries.map((g, i) => ({ product_id: inserted.id, url: g.url, thumb_url: g.thumbUrl, sort_order: i }));
+      const { error: imgRowErr } = await window.KEYCAM_SUPABASE.from('catalog_product_images').insert(rows);
+      if(imgRowErr) throw new Error('Product created, but saving the image gallery failed: ' + imgRowErr.message);
+    }
+
+    const pendingVariants = collectNewVariantRows();
+    if(pendingVariants.length){
+      statusEl.textContent = 'Saving variants…';
+      const variantRows = pendingVariants.map(v => ({
+        product_id: inserted.id,
+        group_name: v.group_name,
+        option_label: v.option_label,
+        price: v.price,
+        image: v.imageFileId ? (fileIdToEntry[v.imageFileId]?.url || null) : null,
+        in_stock: v.in_stock,
+        stock_qty: v.stock_qty,
+        sort_order: v.sort_order
+      }));
+      const { error: variantErr } = await window.KEYCAM_SUPABASE.from('catalog_variants').insert(variantRows);
+      if(variantErr) throw new Error('Product created, but saving variants failed: ' + variantErr.message);
+    }
+
+    const pendingComponents = collectNewComponentRows();
+    if(pendingComponents.length){
+      statusEl.textContent = 'Saving Built From links…';
+      const componentRows = pendingComponents.map(c => ({
+        product_id: inserted.id,
+        component_product_id: c.component_product_id,
+        role_label: c.role_label,
+        sort_order: c.sort_order
+      }));
+      const { error: compErr } = await window.KEYCAM_SUPABASE.from('catalog_product_components').insert(componentRows);
+      if(compErr) throw new Error('Product created, but saving Built From links failed: ' + compErr.message);
+    }
+
+    statusEl.style.color = '#3bd1a0';
+    statusEl.textContent = 'Created ✓';
+    // Deliberately NOT resetting Name/Base Price/Collection/Specs/Description/
+    // Shipping/Payment — makes it fast to create several similar products in a
+    // row without retyping everything each time. Only clear what's genuinely
+    // specific to the product just created: its images, variants, and Built
+    // From links.
+    document.querySelector('#newImage').value = '';
+    newProductImageFiles = [];
+    syncNewImageInput();
+    const scaleToggle = document.querySelector('#newImageScaleToggle');
+    if(scaleToggle){
+      scaleToggle.dataset.scale = '1';
+      scaleToggle.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === '1'));
+    }
+    document.querySelector('#newVariantsBody').innerHTML = '';
+    document.querySelector('#newComponentsBody').innerHTML = '';
+    currentPage = 0;
+    refreshProductPickerList(); // so the new product shows up in "Built From" pickers right away
+    loadProducts();
+  }catch(err){
+    statusEl.style.color = '#e05a5a';
+    statusEl.textContent = 'Failed: ' + err.message;
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+document.querySelector('#newShippingInfo').value = DEFAULT_SHIPPING_INFO;
+document.querySelector('#newPaymentInfo').value = DEFAULT_PAYMENT_INFO;
+checkSession();
+
+/* =========================
+   INVENTORY TAB
+   A lean, stock-first view separate from the Products tab — built for
+   "quickly check what's low", not for editing everything else about a
+   product. Loads every non-archived product + every variant in two
+   queries, then renders client-side (this catalog is small enough that
+   this is simpler and faster than paginating).
+========================= */
+let inventoryData = []; // [{product, variants: [...]}]
+let inventoryFilter = '';   // '', 'out', 'low', 'untracked'
+let inventorySearch = '';
+
+async function loadInventory(){
+  const body = document.querySelector('#inventoryBody');
+  body.innerHTML = '<tr><td colspan="5">Loading…</td></tr>';
+
+  const [{ data: products, error: pErr }, { data: variants, error: vErr }] = await Promise.all([
+    window.KEYCAM_SUPABASE
+      .from('catalog_products')
+      .select('id, name, thumbnail, image, category, subtype, stock_qty, archived')
+      .eq('archived', false),
+    window.KEYCAM_SUPABASE
+      .from('catalog_variants')
+      .select('id, product_id, group_name, option_label, stock_qty, sort_order')
+  ]);
+
+  if(pErr){ body.innerHTML = `<tr><td colspan="5">Failed to load: ${pErr.message}</td></tr>`; return; }
+  if(vErr) console.error('Failed to load variants for inventory:', vErr);
+
+  inventoryData = (products || []).map(p => ({
+    product: p,
+    variants: (variants || []).filter(v => v.product_id === p.id).sort((a,b) => (a.sort_order||0)-(b.sort_order||0))
+  }));
+
+  renderInventory();
+}
+
+function inventoryRowStatus(entry){
+  return entry.variants.length
+    ? rollupStockStatus(entry.variants.map(v => v.stock_qty))
+    : { status: stockStatus(entry.product.stock_qty), label: entry.product.stock_qty ?? '—' };
+}
+
+const STATUS_SORT_RANK = { out: 0, low: 1, ok: 2, untracked: 3 };
+
+function renderInventory(){
+  const body = document.querySelector('#inventoryBody');
+  const term = inventorySearch.trim().toLowerCase();
+
+  let rows = inventoryData.filter(entry => {
+    if(term && !(entry.product.name || '').toLowerCase().includes(term)) return false;
+    if(inventoryFilter && inventoryRowStatus(entry).status !== inventoryFilter) return false;
+    return true;
+  });
+
+  rows = rows.slice().sort((a, b) => {
+    const sa = inventoryRowStatus(a), sb = inventoryRowStatus(b);
+    const rankDiff = STATUS_SORT_RANK[sa.status] - STATUS_SORT_RANK[sb.status];
+    if(rankDiff !== 0) return rankDiff;
+    return (a.product.name || '').localeCompare(b.product.name || '');
+  });
+
+  if(!rows.length){
+    body.innerHTML = '<tr><td colspan="5">No products match.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = rows.map(entry => inventoryRowHTML(entry)).join('');
+}
+
+function inventoryRowHTML(entry){
+  const p = entry.product;
+  const hasVariants = entry.variants.length > 0;
+  const rollup = inventoryRowStatus(entry);
+
+  const stockCell = hasVariants
+    ? `<span class="stock-badge ${rollup.status}">${rollup.label}</span> <button class="admin-btn secondary" style="padding:3px 8px;font-size:11px;" onclick="toggleInventoryVariants('${p.id}')">${entry.variants.length} option${entry.variants.length===1?'':'s'} ▾</button>`
+    : `<div class="stock-cell">
+        <input type="number" step="1" min="0" value="${p.stock_qty ?? ''}" id="inv-stock-${p.id}" aria-label="Stock quantity" placeholder="—"
+          onchange="saveInventoryProductStock('${p.id}')">
+        <span id="inv-badge-${p.id}">${stockBadgeHTML(p.stock_qty)}</span>
+      </div>`;
+
+  return `
+    <tr data-inv-id="${p.id}">
+      <td><img src="${p.thumbnail || p.image || ''}" alt="" onerror="this.style.visibility='hidden'"></td>
+      <td>${escapeAttr(p.name)}</td>
+      <td>${escapeAttr(p.category)}${p.subtype ? ' / ' + escapeAttr(p.subtype) : ''}</td>
+      <td>${stockCell}</td>
+      <td></td>
+    </tr>
+    ${hasVariants ? `<tr id="inv-variants-row-${p.id}" style="display:none;"><td colspan="5"><div class="inventory-variant-list" id="inv-variants-${p.id}"></div></td></tr>` : ''}
+  `;
+}
+
+async function saveInventoryProductStock(productId){
+  const input = document.querySelector(`#inv-stock-${productId}`);
+  const raw = input.value;
+  const stock_qty = raw === '' ? null : Math.max(0, parseInt(raw, 10) || 0);
+  const { error } = await window.KEYCAM_SUPABASE.from('catalog_products').update({ stock_qty }).eq('id', productId);
+  if(error){ alert('Failed to save: ' + error.message); return; }
+  const entry = inventoryData.find(e => e.product.id === productId);
+  if(entry) entry.product.stock_qty = stock_qty;
+  const badge = document.querySelector(`#inv-badge-${productId}`);
+  if(badge) badge.innerHTML = stockBadgeHTML(stock_qty);
+  // Also keep the Products tab row in sync if it's currently rendered.
+  const productsTabInput = document.querySelector(`#stock-${productId}`);
+  if(productsTabInput) productsTabInput.value = stock_qty ?? '';
+  const productsTabBadge = document.querySelector(`#stock-badge-${productId}`);
+  if(productsTabBadge) productsTabBadge.innerHTML = stockBadgeHTML(stock_qty);
+}
+
+function toggleInventoryVariants(productId){
+  const row = document.querySelector(`#inv-variants-row-${productId}`);
+  if(!row) return;
+  const isOpen = row.style.display !== 'none';
+  if(isOpen){ row.style.display = 'none'; return; }
+  row.style.display = 'table-row';
+  const entry = inventoryData.find(e => e.product.id === productId);
+  const wrap = document.querySelector(`#inv-variants-${productId}`);
+  wrap.innerHTML = (entry?.variants || []).map(v => `
+    <div class="inventory-variant-row">
+      <span style="min-width:160px;">${escapeAttr(v.group_name)}: ${escapeAttr(v.option_label)}</span>
+      <input type="number" step="1" min="0" value="${v.stock_qty ?? ''}" id="inv-vstock-${v.id}" placeholder="—"
+        onchange="saveInventoryVariantStock('${productId}', '${v.id}')">
+      ${stockBadgeHTML(v.stock_qty)}
+    </div>
+  `).join('');
+}
+
+async function saveInventoryVariantStock(productId, variantId){
+  const input = document.querySelector(`#inv-vstock-${variantId}`);
+  const raw = input.value;
+  const stock_qty = raw === '' ? null : Math.max(0, parseInt(raw, 10) || 0);
+  const { error } = await window.KEYCAM_SUPABASE.from('catalog_variants').update({ stock_qty }).eq('id', variantId);
+  if(error){ alert('Failed to save: ' + error.message); return; }
+  const entry = inventoryData.find(e => e.product.id === productId);
+  const v = entry?.variants.find(v => v.id === variantId);
+  if(v) v.stock_qty = stock_qty;
+  // Refresh this product's row badge (rollup) without collapsing the open panel.
+  const rowsBody = document.querySelector('#inventoryBody');
+  const currentlyOpen = document.querySelector(`#inv-variants-row-${productId}`)?.style.display !== 'none';
+  renderInventory();
+  if(currentlyOpen) toggleInventoryVariants(productId);
+  // Also refresh the same variant's row in the Products tab's Variants panel, if open.
+  const productsTabVQty = document.querySelector(`#vqty-${variantId}`);
+  if(productsTabVQty) productsTabVQty.value = stock_qty ?? '';
+}
+
+document.querySelector('#inventorySearch').addEventListener('input', (e) => {
+  inventorySearch = e.target.value;
+  renderInventory();
+});
+document.querySelectorAll('.inventory-filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.inventory-filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    inventoryFilter = chip.dataset.stockFilter;
+    renderInventory();
+  });
+});
+
+/* =========================
+   RESIN ADMIN
+   Collections, designs and prices for /resin. Tables + RLS come from
+   resin/resin-schema.sql. Until the tables are seeded the storefront keeps
+   using the bundled resin/logos.js, so nothing breaks in the meantime.
+========================= */
+let resinCollections = [];
+let resinDesigns = [];
+let resinPrices = null;
+let resinEditingCollection = null;
+let resinEditingDesign = null;
+
+function resinSetStatus(selector, msg, ok){
+  const el = document.querySelector(selector);
+  if(!el) return;
+  el.style.color = ok === false ? '#e05a5a' : (ok ? '#3bd1a0' : '#8a9a9f');
+  el.textContent = msg || '';
+  clearTimeout(el._resinTimer);
+  if(ok && msg){
+    el._resinTimer = setTimeout(() => { if(el.textContent === msg) el.textContent = ''; }, 3500);
+  }
+}
+
+async function loadResinAdmin(){
+  if(!window.KEYCAM_SUPABASE) return;
+  resinSetStatus('#resinAdminStatus', 'Loading…');
+
+  const [colRes, designRes, setRes] = await Promise.all([
+    window.KEYCAM_SUPABASE.from('resin_collections').select('*').order('sort_order'),
+    window.KEYCAM_SUPABASE.from('resin_designs').select('*').order('sort_order'),
+    window.KEYCAM_SUPABASE.from('store_settings').select('resin_prices').eq('id', 1).maybeSingle()
+  ]);
+
+  if(colRes.error || designRes.error){
+    // Keep the tab usable before the schema exists: the prices still render from
+    // the bundled file and every other section shows its empty state.
+    resinCollections = [];
+    resinDesigns = [];
+    resinPrices = null;
+    renderResinPrices();
+    renderResinCollections();
+    renderResinDesignOptions();
+    renderResinDesigns();
+
+    const err = colRes.error || designRes.error;
+    resinSetStatus('#resinAdminStatus',
+      'Could not load the resin tables. Run resin/resin-schema.sql in Supabase, then reload. (' + (err.message || err) + ')',
+      false);
+    return;
+  }
+
+  resinCollections = colRes.data || [];
+  resinDesigns = designRes.data || [];
+  resinPrices = (setRes.data && setRes.data.resin_prices) || null;
+
+  renderResinPrices();
+  renderResinCollections();
+  renderResinDesignOptions();
+  renderResinDesigns();
+  resinSetStatus('#resinAdminStatus', '');
+}
+
+/* ---------- prices ---------- */
+
+function renderResinPrices(){
+  const body = document.querySelector('#resinPricesBody');
+  if(!body) return;
+
+  const fallback = window.RESIN_PRICES || {};
+  const rows = ['cherry', 'sa', 'space'].map(g => {
+    const f = fallback[g] || {};
+    const p = (resinPrices && resinPrices[g]) || {};
+    return {
+      group: g,
+      label: p.label || f.label || g,
+      short: p.short || f.short || g,
+      single: p.single != null ? p.single : f.single,
+      tier: p.tier != null ? p.tier : f.tier,
+      min: 'min' in p ? p.min : f.min
+    };
+  });
+
+  body.innerHTML = rows.map(p => {
+    const fixed = p.group === 'space';
+    return `<tr data-resin-price-group="${p.group}" data-label="${escapeAttr(p.label)}" data-short="${escapeAttr(p.short)}">
+      <td><strong>${escapeAttr(p.label)}</strong></td>
+      <td><input type="number" min="0" step="0.01" data-price="single" aria-label="1 key price" value="${p.single ?? ''}"></td>
+      <td><input type="number" min="0" step="0.01" data-price="tier" aria-label="4+ keys price" value="${p.tier ?? ''}"${fixed ? ' disabled title="Space bar uses one fixed price"' : ''}></td>
+      <td><input type="number" min="2" step="1" data-price="min" aria-label="4+ starts at quantity" value="${fixed ? '' : (p.min ?? '')}"${fixed ? ' disabled title="Space bar has no tier"' : ''}></td>
+    </tr>`;
+  }).join('');
+}
+
+async function saveResinPrices(){
+  const prices = {};
+  const rows = [...document.querySelectorAll('#resinPricesBody tr')];
+
+  for(const row of rows){
+    const g = row.dataset.resinPriceGroup;
+    const single = Number(row.querySelector('[data-price="single"]').value);
+    const tierRaw = row.querySelector('[data-price="tier"]').value;
+    const tier = g === 'space' ? single : Number(tierRaw);
+    let min = null;
+
+    if(!Number.isFinite(single) || single < 0){
+      resinSetStatus('#resinPricesStatus', 'Each profile needs a valid 1-key price.', false);
+      return;
+    }
+    if(g !== 'space'){
+      if(!Number.isFinite(tier) || tier < 0){
+        resinSetStatus('#resinPricesStatus', 'Each profile needs a valid 4+ price.', false);
+        return;
+      }
+      const rawMin = Number(row.querySelector('[data-price="min"]').value);
+      if(!Number.isFinite(rawMin) || rawMin < 2){
+        resinSetStatus('#resinPricesStatus', 'Set how many keys unlock the 4+ price (2 or more).', false);
+        return;
+      }
+      min = Math.max(2, Math.round(rawMin));
+    }
+
+    prices[g] = {
+      label: row.dataset.label,
+      short: row.dataset.short,
+      single,
+      tier,
+      min
+    };
+  }
+
+  const btn = document.querySelector('#resinSavePricesBtn');
+  if(btn) btn.disabled = true;
+  resinSetStatus('#resinPricesStatus', 'Saving…');
+
+  const { error } = await window.KEYCAM_SUPABASE
+    .from('store_settings')
+    .update({ resin_prices: prices })
+    .eq('id', 1);
+
+  if(btn) btn.disabled = false;
+  if(error){
+    resinSetStatus('#resinPricesStatus', 'Save failed: ' + error.message, false);
+    return;
+  }
+  resinPrices = prices;
+  resinSetStatus('#resinPricesStatus', 'Saved ✓ — live on the storefront now', true);
+}
+
+/* ---------- collections ---------- */
+
+function renderResinCollections(){
+  const body = document.querySelector('#resinCollectionsBody');
+  if(!body) return;
+
+  if(!resinCollections.length){
+    body.innerHTML = `<tr><td colspan="7">No collections yet. Click <strong>Import bundled logos</strong> to load the five starter collections.</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = resinCollections.map(c => {
+    const designs = resinDesigns.filter(d => d.collection_id === c.id);
+    const live = designs.filter(d => d.active !== false).length;
+    const count = designs.length === live
+      ? `${live}`
+      : `${live} <span class="hint" style="display:inline;">(${designs.length - live} hidden)</span>`;
+    const meta = [c.group_name, c.region].filter(Boolean).join(' · ');
+    return `<tr>
+      <td><strong>${escapeAttr(c.name)}</strong>${c.custom_only ? ' <span class="stock-badge" style="color:#ffb02e;">custom</span>' : ''}</td>
+      <td><code>${escapeAttr(c.id)}</code></td>
+      <td>${escapeAttr(meta)}</td>
+      <td>${count}</td>
+      <td>${c.sort_order ?? 0}</td>
+      <td>${c.active ? 'Yes' : 'No'}</td>
+      <td><div class="admin-btn-row">
+        <button class="admin-btn secondary" type="button" onclick="openResinCollectionForm('${escapeAttr(c.id)}')">Edit</button>
+        <button class="admin-btn danger" type="button" onclick="deleteResinCollection('${escapeAttr(c.id)}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function openResinCollectionForm(id){
+  resinEditingCollection = id || null;
+  const c = id ? resinCollections.find(x => x.id === id) : null;
+  const form = document.querySelector('#resinCollectionForm');
+  form.style.display = 'block';
+  document.querySelector('#resinCollectionFormTitle').textContent = c ? 'Edit collection' : 'Add collection';
+  document.querySelector('#resinColId').value = c ? c.id : '';
+  document.querySelector('#resinColId').readOnly = !!c;
+  document.querySelector('#resinColName').value = c ? c.name : '';
+  document.querySelector('#resinColShort').value = c ? (c.short || '') : '';
+  document.querySelector('#resinColRegion').value = c ? (c.region || '') : '';
+  document.querySelector('#resinColGroup').value = c ? (c.group_name || '') : 'Esports';
+  document.querySelector('#resinColBlurb').value = c ? (c.blurb || '') : '';
+  document.querySelector('#resinColSort').value = c ? (c.sort_order ?? 0) : resinCollections.length;
+  document.querySelector('#resinColActive').checked = c ? c.active !== false : true;
+  document.querySelector('#resinColCustom').checked = c ? !!c.custom_only : false;
+  resinSetStatus('#resinCollectionStatus', '');
+  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeResinCollectionForm(){
+  resinEditingCollection = null;
+  document.querySelector('#resinCollectionForm').style.display = 'none';
+  resinSetStatus('#resinCollectionStatus', '');
+}
+
+async function saveResinCollection(){
+  const editing = !!resinEditingCollection;
+  const name = document.querySelector('#resinColName').value.trim();
+  const rawId = document.querySelector('#resinColId').value.trim();
+  const id = editing ? resinEditingCollection : slugifyPath(rawId || name);
+
+  if(!name){ resinSetStatus('#resinCollectionStatus', 'Give the collection a name.', false); return; }
+  if(!id){ resinSetStatus('#resinCollectionStatus', 'Give the collection an ID.', false); return; }
+
+  const row = {
+    id,
+    name,
+    short: document.querySelector('#resinColShort').value.trim() || name,
+    region: document.querySelector('#resinColRegion').value.trim() || null,
+    group_name: document.querySelector('#resinColGroup').value.trim() || 'Esports',
+    blurb: document.querySelector('#resinColBlurb').value.trim(),
+    custom_only: document.querySelector('#resinColCustom').checked,
+    sort_order: Number(document.querySelector('#resinColSort').value) || 0,
+    active: document.querySelector('#resinColActive').checked
+  };
+
+  resinSetStatus('#resinCollectionStatus', 'Saving…');
+  const { error } = await window.KEYCAM_SUPABASE
+    .from('resin_collections')
+    .upsert(row, { onConflict: 'id' });
+
+  if(error){ resinSetStatus('#resinCollectionStatus', 'Save failed: ' + error.message, false); return; }
+
+  closeResinCollectionForm();
+  await loadResinAdmin();
+  resinSetStatus('#resinAdminStatus', editing ? 'Collection updated ✓' : 'Collection added ✓', true);
+}
+
+async function deleteResinCollection(id){
+  const c = resinCollections.find(x => x.id === id);
+  if(c && c.custom_only){
+    alert('The custom-logo collection powers the "Your own logo" tile. Uncheck Active instead of deleting it.');
+    return;
+  }
+  const count = resinDesigns.filter(d => d.collection_id === id).length;
+  const msg = `Delete "${c ? c.name : id}"` + (count ? ` and its ${count} design${count === 1 ? '' : 's'}` : '') + '? This cannot be undone.';
+  if(!confirm(msg)) return;
+
+  const { error } = await window.KEYCAM_SUPABASE.from('resin_collections').delete().eq('id', id);
+  if(error){ alert('Delete failed: ' + error.message); return; }
+  await loadResinAdmin();
+  resinSetStatus('#resinAdminStatus', 'Collection deleted.', true);
+}
+
+/* ---------- designs ---------- */
+
+function renderResinDesignOptions(){
+  const filter = document.querySelector('#resinDesignFilter');
+  const select = document.querySelector('#resinDesignCollection');
+  const keep = filter ? filter.value : '';
+  // The custom-logo collection has no designs, so it is never a target.
+  const list = resinCollections.filter(c => !c.custom_only);
+  const options = list.map(c =>
+    `<option value="${escapeAttr(c.id)}">${escapeAttr(c.name)}</option>`
+  ).join('');
+
+  if(filter){
+    filter.innerHTML = `<option value="">All collections</option>` + options;
+    if(keep && list.some(c => c.id === keep)) filter.value = keep;
+  }
+  if(select) select.innerHTML = options;
+}
+
+function renderResinDesigns(){
+  const body = document.querySelector('#resinDesignsBody');
+  if(!body) return;
+
+  const filter = document.querySelector('#resinDesignFilter')?.value || '';
+  const list = resinDesigns.filter(d => !filter || d.collection_id === filter);
+
+  if(!list.length){
+    body.innerHTML = `<tr><td colspan="8">No designs${filter ? ' in this collection' : ''} yet.</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = list.map(d => {
+    const col = resinCollections.find(c => c.id === d.collection_id);
+    const src = d.image_url || ('resin/logos/' + d.id + '.webp');
+    return `<tr>
+      <td><img class="resin-admin-logo${d.tile === 'dark' ? ' is-dark' : ''}" src="${escapeAttr(src)}" alt="" onerror="this.style.visibility='hidden'"></td>
+      <td>${escapeAttr(d.name)}</td>
+      <td><code>${escapeAttr(d.id)}</code></td>
+      <td>${escapeAttr(col ? col.name : d.collection_id)}</td>
+      <td>${d.tile === 'dark' ? 'Dark' : 'Light'}</td>
+      <td>${d.sort_order ?? 0}</td>
+      <td>${d.active ? 'Yes' : 'No'}</td>
+      <td><div class="admin-btn-row">
+        <button class="admin-btn secondary" type="button" onclick="openResinDesignForm('${escapeAttr(d.id)}')">Edit</button>
+        <button class="admin-btn danger" type="button" onclick="deleteResinDesign('${escapeAttr(d.id)}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function openResinDesignForm(id){
+  resinEditingDesign = id || null;
+  const d = id ? resinDesigns.find(x => x.id === id) : null;
+  const form = document.querySelector('#resinDesignForm');
+  const designCollections = resinCollections.filter(c => !c.custom_only);
+  if(!designCollections.length){
+    alert('Add a regular collection first — the custom-logo collection holds no designs.');
+    return;
+  }
+
+  form.style.display = 'block';
+  document.querySelector('#resinDesignFormTitle').textContent = d ? 'Edit design' : 'Add design';
+  document.querySelector('#resinDesignId').value = d ? d.id : '';
+  document.querySelector('#resinDesignId').readOnly = !!d;
+  document.querySelector('#resinDesignName').value = d ? d.name : '';
+  document.querySelector('#resinDesignCollection').value = d
+    ? d.collection_id
+    : (document.querySelector('#resinDesignFilter').value || designCollections[0].id);
+  document.querySelector('#resinDesignTile').value = d && d.tile === 'dark' ? 'dark' : 'light';
+  document.querySelector('#resinDesignSort').value = d
+    ? (d.sort_order ?? 0)
+    : resinDesigns.filter(x => x.collection_id === document.querySelector('#resinDesignCollection').value).length;
+  document.querySelector('#resinDesignActive').checked = d ? d.active !== false : true;
+  document.querySelector('#resinDesignFile').value = '';
+
+  const preview = document.querySelector('#resinDesignPreview');
+  if(d){
+    preview.src = d.image_url || ('resin/logos/' + d.id + '.webp');
+    preview.style.display = 'block';
+    preview.className = 'resin-admin-preview' + (d.tile === 'dark' ? ' is-dark' : '');
+    document.querySelector('#resinDesignFileNote').textContent = d.image_url
+      ? 'This design uses an uploaded image. Choose a file to replace it.'
+      : 'Currently using the bundled image at resin/logos/' + d.id + '.webp. Choose a file to replace it.';
+  }else{
+    preview.removeAttribute('src');
+    preview.style.display = 'none';
+    document.querySelector('#resinDesignFileNote').textContent = 'PNG with a transparent background works best. Without a file the storefront looks for resin/logos/<id>.webp.';
+  }
+
+  resinSetStatus('#resinDesignStatus', '');
+  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeResinDesignForm(){
+  resinEditingDesign = null;
+  document.querySelector('#resinDesignForm').style.display = 'none';
+  document.querySelector('#resinDesignFile').value = '';
+  resinSetStatus('#resinDesignStatus', '');
+}
+
+function resinLogoBlob(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 256;
+      const w0 = img.naturalWidth || max;
+      const h0 = img.naturalHeight || max;
+      const scale = Math.min(1, max / Math.max(w0, h0));
+      const width = Math.max(1, Math.round(w0 * scale));
+      const height = Math.max(1, Math.round(h0 * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not encode the image')), 'image/webp', 0.9);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image file')); };
+    img.src = url;
+  });
+}
+
+async function uploadResinLogo(file, id){
+  const blob = await resinLogoBlob(file);
+  const rand = Math.random().toString(16).slice(2, 8);
+  const path = `resin/logos/${slugifyPath(id)}-${rand}.webp`;
+  const { error } = await window.KEYCAM_SUPABASE.storage
+    .from('keycam-images')
+    .upload(path, blob, { contentType: 'image/webp', upsert: false });
+  if(error) throw new Error('Logo upload failed: ' + error.message);
+  return window.KEYCAM_SUPABASE.storage.from('keycam-images').getPublicUrl(path).data.publicUrl;
+}
+
+async function saveResinDesign(){
+  const editing = !!resinEditingDesign;
+  const name = document.querySelector('#resinDesignName').value.trim();
+  const rawId = document.querySelector('#resinDesignId').value.trim();
+  const id = editing ? resinEditingDesign : slugifyPath(rawId || name);
+  const collection_id = document.querySelector('#resinDesignCollection').value;
+  const tile = document.querySelector('#resinDesignTile').value === 'dark' ? 'dark' : 'light';
+  const fileInput = document.querySelector('#resinDesignFile');
+
+  if(!name){ resinSetStatus('#resinDesignStatus', 'Give the design a name.', false); return; }
+  if(!id){ resinSetStatus('#resinDesignStatus', 'Give the design an ID.', false); return; }
+  if(!collection_id){ resinSetStatus('#resinDesignStatus', 'Pick a collection.', false); return; }
+
+  const targetCol = resinCollections.find(c => c.id === collection_id);
+  if(!targetCol || targetCol.custom_only){
+    resinSetStatus('#resinDesignStatus', 'Pick a regular collection — the custom-logo one holds no designs.', false);
+    return;
+  }
+
+  const previous = editing ? resinDesigns.find(d => d.id === editing) : null;
+  let image_url = previous ? (previous.image_url || null) : null;
+
+  if(fileInput.files && fileInput.files[0]){
+    resinSetStatus('#resinDesignStatus', 'Uploading logo…');
+    try {
+      image_url = await uploadResinLogo(fileInput.files[0], id);
+    } catch(e){
+      resinSetStatus('#resinDesignStatus', e.message, false);
+      return;
+    }
+  }
+
+  const row = {
+    id,
+    collection_id,
+    name,
+    image_url,
+    tile,
+    sort_order: Number(document.querySelector('#resinDesignSort').value) || 0,
+    active: document.querySelector('#resinDesignActive').checked
+  };
+
+  resinSetStatus('#resinDesignStatus', 'Saving…');
+  const { error } = await window.KEYCAM_SUPABASE
+    .from('resin_designs')
+    .upsert(row, { onConflict: 'id' });
+
+  if(error){ resinSetStatus('#resinDesignStatus', 'Save failed: ' + error.message, false); return; }
+
+  closeResinDesignForm();
+  await loadResinAdmin();
+  resinSetStatus('#resinAdminStatus', editing ? 'Design updated ✓' : 'Design added ✓', true);
+}
+
+async function deleteResinDesign(id){
+  const d = resinDesigns.find(x => x.id === id);
+  if(!d) return;
+  if(!confirm(`Delete "${d.name}"? This cannot be undone.`)) return;
+
+  const { error } = await window.KEYCAM_SUPABASE.from('resin_designs').delete().eq('id', id);
+  if(error){ alert('Delete failed: ' + error.message); return; }
+
+  const path = storagePathFromUrl(d.image_url);
+  if(path){
+    await window.KEYCAM_SUPABASE.storage.from('keycam-images').remove([path]);
+  }
+
+  await loadResinAdmin();
+  resinSetStatus('#resinAdminStatus', 'Design deleted.', true);
+}
+
+/* ---------- seed from the bundled file ---------- */
+
+async function seedResinData(){
+  const collections = window.RESIN_COLLECTIONS || [];
+  const prices = window.RESIN_PRICES || null;
+  if(!collections.length){
+    alert('resin/logos.js did not load, so there is nothing to import.');
+    return;
+  }
+
+  const designs = [];
+  collections.forEach(c => (c.designs || []).forEach((d, i) => {
+    designs.push({
+      id: d.id,
+      collection_id: c.id,
+      name: d.name,
+      image_url: null,
+      tile: d.tile === 'dark' ? 'dark' : 'light',
+      sort_order: i,
+      active: true
+    });
+  }));
+
+  if(!confirm(`Import ${collections.length} collections and ${designs.length} designs into Supabase? Existing rows with the same IDs will be overwritten. Prices you have already saved are kept.`)) return;
+
+  resinSetStatus('#resinAdminStatus', 'Importing collections…');
+  const colRows = collections.map((c, i) => ({
+    id: c.id,
+    name: c.name,
+    short: c.short || c.name,
+    region: c.region || null,
+    group_name: c.group || 'Esports',
+    blurb: c.blurb || '',
+    custom_only: !!c.customOnly,
+    sort_order: i,
+    active: true
+  }));
+
+  const { error: colErr } = await window.KEYCAM_SUPABASE
+    .from('resin_collections')
+    .upsert(colRows, { onConflict: 'id' });
+  if(colErr){ resinSetStatus('#resinAdminStatus', 'Import failed: ' + colErr.message, false); return; }
+
+  resinSetStatus('#resinAdminStatus', 'Importing designs…');
+  if(designs.length){
+    const { error: designErr } = await window.KEYCAM_SUPABASE
+      .from('resin_designs')
+      .upsert(designs, { onConflict: 'id' });
+    if(designErr){ resinSetStatus('#resinAdminStatus', 'Import failed: ' + designErr.message, false); return; }
+  }
+
+  if(prices){
+    // Seed prices only on the first import — a later re-import must not wipe
+    // values the admin has already edited.
+    const { data: settings } = await window.KEYCAM_SUPABASE
+      .from('store_settings')
+      .select('resin_prices')
+      .eq('id', 1)
+      .maybeSingle();
+
+    if(!settings || !settings.resin_prices){
+      await window.KEYCAM_SUPABASE.from('store_settings').update({ resin_prices: prices }).eq('id', 1);
+    }
+  }
+
+  await loadResinAdmin();
+  resinSetStatus('#resinAdminStatus', `Imported ${colRows.length} collections and ${designs.length} designs ✓`, true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0f12">
+<meta name="description" content="Build a custom resin keycap set — pick a design, profile and row. Made to order in 2–3 days by KeyCam Cambodia.">
+<title>Resin Keycaps — Collection · KeyCam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../deskmat/styles.css">
+<link rel="stylesheet" href="../shared/catalog.css">
+<link rel="stylesheet" href="resin.css">
+</head>
+<body class="resin-page">
+
+<div id="siteHeader"></div>
+
+<main>
+<nav class="container resin-crumb" aria-label="Breadcrumb">
+  <a href="index.html">Resin</a>
+  <span aria-hidden="true">/</span>
+  <span id="resinCrumbName">Collection</span>
+</nav>
+
+<section class="container resin-collection-head">
+  <p class="eyebrow" id="resinCollectionKicker">COLLECTION</p>
+  <h1 id="resinCollectionTitle">Collection</h1>
+  <p class="resin-lede" id="resinCollectionBlurb"></p>
+  <div class="resin-collection-facts" id="resinCollectionFacts"></div>
+</section>
+
+<section class="container resin-section" id="builder">
+  <div class="resin-builder">
+    <div class="resin-custom-note" id="resinCustomNote" hidden>
+      <b>Send us your logo or image after you order.</b>
+      Pick the profile and row for each key, add them to your order, then send the file to us on Telegram. JPG, PNG and WebP all work — your art is printed inside a 12 × 12 mm area. A PNG with a transparent background works best, at least 1000px on the longest side.
+      <span class="resin-custom-links">
+        <a href="#resinArtworkSection">Frame your image first →</a>
+        <a href="https://t.me/Key_Cam" target="_blank" rel="noopener">Open Telegram →</a>
+      </span>
+    </div>
+
+    <div class="resin-pricebar" id="resinPriceBar"></div>
+
+    <div class="resin-tabs" id="resinTabs"></div>
+
+    <div class="resin-rows" id="resinRows" hidden>
+      <span class="resin-rows-label">Row</span>
+      <div class="resin-row-chips" id="resinRowChips" role="group" aria-label="Cherry row"></div>
+      <span class="resin-rows-note" id="resinRowsNote">Showing keys for this row</span>
+      <details class="resin-row-guide">
+        <summary>Which row is my key?</summary>
+        <div class="body">
+          <p>Cherry is sculpted per row, so the row has to match the key you're replacing.</p>
+          <p><strong>R1</strong> — Esc and number row (top) · <strong>R2</strong> — QWERTY · <strong>R3</strong> — home row (ASDF) · <strong>R4</strong> — bottom letter row (ZXCV).</p>
+          <p>Not sure? Send us a photo of your keyboard on Telegram and we'll tell you.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="resin-rows" id="resinRoles" hidden>
+      <span class="resin-rows-label">Role</span>
+      <div class="resin-row-chips" id="resinRoleChips" role="group" aria-label="Agent role"></div>
+      <span class="resin-rows-note" id="resinRolesNote">Four abilities per agent</span>
+    </div>
+
+    <div class="resin-setbar" id="resinSetBar" hidden>
+      <div class="resin-setbar-text">
+        <b>Build a QWER set</b>
+        <span id="resinSetHint">Pick any 4 abilities — they go on your Q, W, E and R keys (Cherry R2).</span>
+      </div>
+      <div class="resin-setbar-actions">
+        <span class="resin-setbar-count" id="resinSetCount" hidden>0 of 4 picked</span>
+        <button class="btn btn-ghost" id="resinSetStart" type="button">Pick 4 abilities</button>
+        <button class="btn btn-ghost" id="resinSetCancel" type="button" hidden>Cancel</button>
+        <button class="btn btn-primary" id="resinSetAdd" type="button" disabled hidden>Add 4-key set</button>
+      </div>
+    </div>
+
+    <div class="resin-toolbar">
+      <input class="resin-search" id="resinSearch" type="search" placeholder="Search designs" autocomplete="off" aria-label="Search resin designs">
+      <span class="resin-toolbar-note" id="resinCount"></span>
+    </div>
+
+    <div class="resin-logo-grid" id="resinGrid"></div>
+
+    <div class="resin-summary" id="resinSummary">
+      <div class="resin-summary-main">
+        <span class="resin-summary-qty" id="resinSummaryQty" aria-live="polite">0 keys</span>
+        <span class="resin-summary-unit" id="resinSummaryUnit">Pick a design to start</span>
+      </div>
+      <span class="resin-summary-total" id="resinSummaryTotal">$0</span>
+      <div class="resin-summary-actions">
+        <button class="btn btn-ghost" id="resinClear" type="button" hidden>Clear</button>
+        <button class="btn btn-primary" id="resinAdd" type="button" disabled>Add to order</button>
+      </div>
+      <p class="resin-summary-breakdown" id="resinSummaryBreakdown"></p>
+      <p class="resin-summary-hint" id="resinSummaryHint"></p>
+    </div>
+
+    <p class="resin-builder-note">Made to order — ready in 2–3 days. One order can mix designs, profiles and rows. Custom logo or image files are sent on Telegram after you order.</p>
+  </div>
+</section>
+
+<section class="container resin-section" id="resinArtworkSection" hidden>
+  <div class="resin-section-head">
+    <p class="eyebrow">ARTWORK CHECK</p>
+    <h2>Frame your image on the keycap</h2>
+    <p>Your logo or image is printed edge to edge in a 12 × 12 mm square. UV DTF keeps a clean edge, so there is no safe zone — load a file, then drag or scroll over the preview to frame exactly the part you want.</p>
+  </div>
+
+  <div class="resin-artwork-checker">
+    <div class="resin-artwork-form">
+      <div class="resin-artwork-spec">
+        <span>PRINT AREA</span>
+        <strong>12 × 12 mm</strong>
+        <small>Square · edge to edge</small>
+      </div>
+
+      <label class="resin-artwork-upload" for="resinArtworkFile">
+        <span class="resin-artwork-upload-icon">+</span>
+        <strong>Choose a JPG, PNG or WebP image</strong>
+        <span>The file is read locally in your browser. Nothing is uploaded by this checker.</span>
+      </label>
+      <input id="resinArtworkFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <button class="resin-artwork-paste" id="resinArtworkPaste" type="button">📋 Paste image</button>
+
+      <div class="resin-artwork-private">
+        <strong>Private by design</strong>
+        <span>Refreshing or closing this page clears the preview. Send the final file to us on Telegram after you order.</span>
+      </div>
+    </div>
+
+    <div class="resin-artwork-preview-column">
+      <div class="resin-artwork-keycap">
+        <div class="resin-artwork-preview" id="resinArtworkPreview" tabindex="0" aria-label="12 by 12 millimetre crop preview. Drag to move the image, scroll to zoom.">
+          <div class="resin-artwork-empty" id="resinArtworkEmpty">
+            <strong>Image preview</strong>
+            <span>Choose an image to begin</span>
+          </div>
+          <img id="resinArtworkImage" alt="Your image framed inside the 12 × 12 mm print area" hidden>
+          <div class="resin-artwork-cut-label">12 × 12 mm print edge</div>
+        </div>
+      </div>
+
+      <div class="resin-artwork-controls" id="resinArtworkControls" hidden>
+        <div class="resin-artwork-zoombar">
+          <button type="button" id="resinArtworkZoomOut" aria-label="Zoom out">−</button>
+          <span id="resinArtworkZoomLabel" aria-live="polite">100%</span>
+          <button type="button" id="resinArtworkZoomIn" aria-label="Zoom in">+</button>
+          <button type="button" id="resinArtworkReset" class="resin-artwork-reset">Reset</button>
+        </div>
+        <div class="resin-artwork-move">
+          <span>Move image</span>
+          <div class="resin-artwork-dpad" role="group" aria-label="Move the image">
+            <button type="button" data-move="up" aria-label="Move image up">↑</button>
+            <button type="button" data-move="left" aria-label="Move image left">←</button>
+            <button type="button" data-move="down" aria-label="Move image down">↓</button>
+            <button type="button" data-move="right" aria-label="Move image right">→</button>
+          </div>
+          <span class="resin-artwork-control-hint">Drag or scroll the preview to adjust</span>
+        </div>
+      </div>
+
+      <div class="resin-artwork-legend">
+        <div class="resin-artwork-legend-row">
+          <span><i class="resin-artwork-line resin-artwork-line-cut"></i> 12 × 12 mm print edge — full bleed</span>
+        </div>
+        <p><strong>Edge to edge:</strong> UV DTF prints right to the edge, so nothing needs to stay inside a safe line. Drag the image, use the arrow buttons, or scroll over the preview to reframe it — scroll up or press + to zoom in. The readouts update as you adjust.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="resin-artwork-metrics" id="resinArtworkMetrics" hidden>
+    <div class="resin-artwork-metric">
+      <span>Image</span>
+      <strong id="resinArtworkDimensions">—</strong>
+      <small>pixel dimensions</small>
+    </div>
+    <div class="resin-artwork-metric">
+      <span>Estimated density</span>
+      <strong id="resinArtworkPpi">—</strong>
+      <small>effective pixels per printed inch at 12 mm</small>
+    </div>
+    <div class="resin-artwork-metric">
+      <span>Visible area</span>
+      <strong id="resinArtworkCrop">—</strong>
+      <small>part of your image still in the print</small>
+    </div>
+    <div class="resin-artwork-metric resin-artwork-result" id="resinArtworkResultCard">
+      <span>Planning result</span>
+      <strong id="resinArtworkResult">—</strong>
+      <small id="resinArtworkResultNote">—</small>
+    </div>
+  </div>
+</section>
+
+<section class="container resin-section">
+  <div class="resin-cta">
+    <div>
+      <h2>Can't find your team?</h2>
+      <p>Send us a logo and we'll make it. Any team, any game — same price as the ready designs.</p>
+    </div>
+    <div class="resin-cta-actions">
+      <a class="btn btn-primary" href="https://t.me/Key_Cam" target="_blank" rel="noopener">Send us your logo</a>
+      <a class="btn btn-ghost" href="index.html#collections">See all collections</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="siteFooter"></div>
+<div id="siteOverlays"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-client.js"></script>
+<script src="../shared/catalog-cart.js"></script>
+<script src="../shared/layout.js"></script>
+<script src="logos.js"></script>
+<script src="store.js"></script>
+<script src="resin.js"></script>
+<script src="artwork-checker.js"></script>
+</body>
+</html>

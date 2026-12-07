@@ -1,0 +1,53 @@
+---
+// Festival Discount Settings - collapsible form
+---
+<section class="admin-section">
+  <details class="admin-disclosure">
+    <summary>
+      <span class="admin-disclosure-icon">%</span>
+      <span class="admin-summary">
+        <strong>Festival discount</strong>
+        <small>Default % off for Keyboard, Accessories and Mouse catalog products</small>
+      </span>
+      <span class="admin-disclosure-hint">Settings</span>
+    </summary>
+    <div class="admin-disclosure-body">
+      <p class="hint">Applies to Keyboard, Accessories &amp; Mouse catalog products only — completely separate from Deskmat's own maintenance-mode discount (Deskmat Admin ↗). Every product gets this default % off while the switch is on, unless it has its own override set in the Discount % column on the Products tab (leave a product's override blank to use the default, or set it to 0 to exclude that product from the sale).</p>
+
+      <div class="admin-field-grid">
+        <div class="admin-field" style="margin:0;">
+          <label class="admin-check" for="festivalDiscountMode">
+            <input type="checkbox" id="festivalDiscountMode">
+            Festival sale is ON
+          </label>
+        </div>
+        <div class="admin-field" style="margin:0;">
+          <label for="festivalDiscountPercent">Default discount %</label>
+          <input type="number" id="festivalDiscountPercent" min="0" max="100" step="1" value="20">
+        </div>
+        <div class="admin-field" style="margin:0;">
+          <label for="festivalDiscountLabel">Banner / order label</label>
+          <input type="text" id="festivalDiscountLabel" placeholder="Pchum Ben Festival Sale">
+        </div>
+      </div>
+
+      <div class="admin-field-grid" style="margin-top:14px;">
+        <div class="admin-field" style="margin:0;">
+          <label for="festivalDiscountStart">Starts (optional)</label>
+          <input type="datetime-local" id="festivalDiscountStart">
+        </div>
+        <div class="admin-field" style="margin:0;">
+          <label for="festivalDiscountEnd">Ends (optional)</label>
+          <input type="datetime-local" id="festivalDiscountEnd">
+        </div>
+      </div>
+
+      <p class="hint" style="margin:12px 0 0;">Start/end are optional. If set, the sale is only actually live while the switch above is ON <em>and</em> the current time is inside this window — leave the switch on and it'll turn itself off when the window ends. Leave both blank to control it with the switch alone.</p>
+
+      <div class="admin-btn-row" style="margin-top:14px;">
+        <button class="admin-btn" id="saveFestivalDiscountBtn">Save discount</button>
+        <span class="admin-status" id="festivalDiscountStatus"></span>
+      </div>
+    </div>
+  </details>
+</section>

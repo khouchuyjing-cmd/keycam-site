@@ -1,0 +1,23 @@
+---
+// Placeholder tab for tabs not yet implemented
+interface Props {
+  tab: string;
+  title: string;
+  desc: string;
+}
+const { tab, title, desc } = Astro.props;
+---
+<div class="admin-tab-panel" id={`tab-${tab}`} style="display:none;">
+  <div class="admin-page-head">
+    <div>
+      <p class="admin-eyebrow">Catalog</p>
+      <h2>{title}</h2>
+      <p class="admin-page-desc">{desc}</p>
+    </div>
+  </div>
+  <section class="admin-section">
+    <p style="color:var(--ink-dim); text-align:center; padding:60px 20px;">
+      {desc}
+    </p>
+  </section>
+</div>

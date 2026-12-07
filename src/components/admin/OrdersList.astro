@@ -1,0 +1,55 @@
+---
+// Orders List - search, filter, pagination, pending orders box, orders table
+---
+<section class="admin-section">
+  <div class="admin-section-head">
+    <div>
+      <h3 class="admin-section-title">Orders</h3>
+      <p class="admin-section-sub">Pending orders are pinned on top. Update delivery, payment and status inline, then save the row.</p>
+    </div>
+  </div>
+
+  <div class="admin-search" role="search">
+    <input type="text" id="orderSearch" placeholder="Search by name or phone…" aria-label="Search orders">
+    <select id="orderStatusFilter" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="shipped">Shipped</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+
+  <!-- Pending orders are gathered in their own container on top -->
+  <div class="pending-orders-box" id="pendingOrdersBox" style="display:none;">
+    <div class="orders-group-head">
+      <h3 class="orders-group-title">Pending orders</h3>
+      <span class="orders-count" id="pendingOrdersCount">0</span>
+    </div>
+    <table class="admin-table orders-table">
+      <thead>
+        <tr><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Items</th><th scope="col">Delivery</th><th scope="col">Total</th><th scope="col">Paid</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Order actions</span></th></tr>
+      </thead>
+      <tbody id="pendingOrdersBody"></tbody>
+    </table>
+  </div>
+
+  <div class="orders-group-head" id="otherOrdersTitle" style="display:none;">
+    <h3 class="orders-group-title">Other orders</h3>
+  </div>
+
+  <table class="admin-table orders-table">
+    <thead>
+      <tr><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Items</th><th scope="col">Delivery</th><th scope="col">Total</th><th scope="col">Paid</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Order actions</span></th></tr>
+    </thead>
+    <tbody id="ordersBody"></tbody>
+  </table>
+
+  <div class="admin-pager">
+    <span id="ordersPageLabel">Page 1</span>
+    <div class="admin-btn-row">
+      <button class="admin-btn secondary" id="ordersPrevPage">‹ Prev</button>
+      <button class="admin-btn secondary" id="ordersNextPage">Next ›</button>
+    </div>
+  </div>
+</section>

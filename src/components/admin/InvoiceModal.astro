@@ -1,0 +1,89 @@
+---
+// Invoice Preview Modal - markup + client logic
+---
+<div class="invoice-modal-backdrop" id="invoiceModalBackdrop">
+  <div class="invoice-modal">
+    <div class="invoice-modal-top">
+      <span>Invoice Preview</span>
+      <div class="admin-btn-row">
+        <button class="admin-btn" id="invoiceReceiptBtn">Print receipt</button>
+        <button class="admin-btn" id="invoiceDownloadBtn">Download PDF</button>
+        <button class="admin-btn danger" id="invoiceCloseBtn">Close</button>
+      </div>
+    </div>
+    <iframe id="invoicePreviewFrame"></iframe>
+  </div>
+</div>
+
+<script>
+  import { ordersCache } from '../../lib/admin/orders';
+  import { build } from '../../lib/admin/invoice';
+  import { open as openReceipt } from '../../lib/admin/thermal-receipt';
+
+  let invoiceOrderId: string | null = null;
+  const QR_PATH = '/ABA_QR.jpg';
+
+  async function buildInvoiceDoc(order: any) {
+    return build(order, { qrPath: QR_PATH });
+  }
+
+  function closeInvoicePreview(): void {
+    const backdrop = document.getElementById('invoiceModalBackdrop');
+    const frame = document.getElementById('invoicePreviewFrame') as HTMLIFrameElement;
+    backdrop?.classList.remove('open');
+    if (frame) frame.src = 'about:blank';
+    invoiceOrderId = null;
+  }
+
+  async function openInvoicePreview(orderId: string): Promise<void> {
+    const order = ordersCache[orderId];
+    if (!order) { alert('Order not found — try reloading the orders list.'); return; }
+
+    invoiceOrderId = orderId;
+    const frame = document.getElementById('invoicePreviewFrame') as HTMLIFrameElement;
+    const backdrop = document.getElementById('invoiceModalBackdrop');
+    if (frame) frame.srcdoc = '<body style="font-family:sans-serif;color:#8a9a9f;padding:24px;">Building invoice…';
+    backdrop?.classList.add('open');
+
+    const built = await buildInvoiceDoc(order);
+    if (!built) { alert('PDF library did not load. Check your internet connection and try again.'); return; }
+
+    const { doc, invoiceNo } = built;
+    const blobUrl = doc.output('bloburl');
+
+    if (frame) {
+      frame.removeAttribute('srcdoc');
+      frame.src = blobUrl;
+    }
+    const downloadBtn = document.getElementById('invoiceDownloadBtn');
+    if (downloadBtn) {
+      downloadBtn.onclick = () => doc.save(`${invoiceNo}.pdf`);
+    }
+  }
+
+  function openThermalReceipt(orderId: string): void {
+    const order = ordersCache[orderId];
+    if (!order) { alert('Order not found — try reloading the orders list.'); return; }
+    closeInvoicePreview();
+    openReceipt(order, { qrPath: QR_PATH, qrCaption: 'Scan to pay (ABA)' });
+  }
+
+  // Event listeners
+  const receiptBtn = document.getElementById('invoiceReceiptBtn');
+  const closeBtn = document.getElementById('invoiceCloseBtn');
+  const backdrop = document.getElementById('invoiceModalBackdrop');
+
+  receiptBtn?.addEventListener('click', () => {
+    if (invoiceOrderId) openThermalReceipt(invoiceOrderId);
+  });
+
+  closeBtn?.addEventListener('click', closeInvoicePreview);
+
+  backdrop?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).id === 'invoiceModalBackdrop') closeInvoicePreview();
+  });
+
+  // Export for use by order rows
+  (window as any).openInvoicePreview = openInvoicePreview;
+  (window as any).openThermalReceipt = openThermalReceipt;
+</script>

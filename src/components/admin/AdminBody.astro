@@ -1,0 +1,16 @@
+---
+// Admin Body - main content area with tab panels
+import AdminTopbar from './AdminTopbar.astro';
+import OverviewTab from './OverviewTab.astro';
+import PlaceholderTab from './PlaceholderTab.astro';
+---
+<main class="admin-main">
+  <AdminTopbar />
+  <div class="admin-body" role="main">
+    <OverviewTab />
+    <PlaceholderTab tab="products" title="Products" desc="Product management coming in the next step." />
+    <PlaceholderTab tab="inventory" title="Inventory" desc="Inventory management coming in the next step." />
+    <PlaceholderTab tab="addproduct" title="Add Product" desc="Add product form coming in the next step." />
+    <PlaceholderTab tab="resin" title="Resin" desc="Resin management coming in the next step." />
+  </div>
+</main>

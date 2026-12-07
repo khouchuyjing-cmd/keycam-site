@@ -1,0 +1,22 @@
+---
+// Overview Tab - revenue dashboard, orders list, festival discount settings
+import RevenueDashboard from './RevenueDashboard.astro';
+import OrdersList from './OrdersList.astro';
+import FestivalDiscountSettings from './FestivalDiscountSettings.astro';
+---
+<div class="admin-tab-panel" id="tab-overview">
+  <div class="admin-page-head">
+    <div>
+      <p class="admin-eyebrow">Today at a glance</p>
+      <h2>Overview</h2>
+      <p class="admin-page-desc">Revenue, live orders and the festival sale. Revenue counts Confirmed and Shipped orders from both stores.</p>
+    </div>
+    <div class="admin-head-actions">
+      <button class="admin-btn" id="createOrderBtn" type="button">+ Create order</button>
+    </div>
+  </div>
+
+  <RevenueDashboard />
+  <OrdersList />
+  <FestivalDiscountSettings />
+</div>

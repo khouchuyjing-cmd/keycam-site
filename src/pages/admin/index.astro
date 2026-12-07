@@ -1,0 +1,39 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminLogin from '../../components/admin/AdminLogin.astro';
+import AdminSidebar from '../../components/admin/AdminSidebar.astro';
+import AdminBody from '../../components/admin/AdminBody.astro';
+import InvoiceModal from '../../components/admin/InvoiceModal.astro';
+---
+<AdminLayout title="KeyCam Admin">
+  <AdminLogin />
+  <div id="adminView" style="display:none;">
+    <div class="admin-shell-app">
+      <AdminSidebar />
+      <AdminBody />
+    </div>
+  </div>
+  <InvoiceModal />
+</AdminLayout>
+
+<script>
+  import { checkSession } from '../../lib/admin/auth';
+  import { initTabs } from '../../lib/admin/tabs';
+  import { loadRevenueDashboard } from '../../lib/admin/revenue';
+  import { loadOrders, initOrders } from '../../lib/admin/orders';
+  import { loadFestivalDiscountSettings, initFestivalDiscount } from '../../lib/admin/festival-discount';
+  import { initAuth } from '../../lib/admin/auth';
+
+  // Initialize all client-side logic
+  initAuth();
+  initTabs();
+  initOrders();
+  initFestivalDiscount();
+
+  // Check session on load
+  checkSession().then(() => {
+    loadRevenueDashboard();
+    loadOrders();
+    loadFestivalDiscountSettings();
+  });
+</script>

@@ -1,0 +1,21 @@
+---
+// Admin Login View
+---
+<div class="admin-shell" id="loginView">
+  <div class="admin-card" role="main">
+    <h1>KeyCam Catalog Admin</h1>
+    <p class="sub">Sign in to manage Keyboard, Accessories and Mouse products. Uses the same account as the Deskmat admin.</p>
+    <form id="loginForm">
+      <div class="admin-field">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" autocomplete="username" required>
+      </div>
+      <div class="admin-field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="admin-submit" id="loginSubmit">Sign in</button>
+      <p class="admin-error" id="loginError">Incorrect email or password.</p>
+    </form>
+  </div>
+</div>
